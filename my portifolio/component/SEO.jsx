@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useSiteContent } from '../src/context/SiteContentContext';
-import { supabase } from '../src/supabaseClient';
 
 export default function SEO({ 
   title,
@@ -11,30 +10,17 @@ export default function SEO({
   author
 }) {
   const location = useLocation();
-  const { home, about, contact } = useSiteContent();
-  const [seoSettings, setSeoSettings] = useState(null);
-
-  useEffect(() => {
-    fetchSEOSettings();
-  }, []);
-
-  const fetchSEOSettings = async () => {
-    try {
-      const { data } = await supabase.from('seo_settings').select('*').single();
-      if (data) setSeoSettings(data);
-    } catch (err) {
-      console.log('Using default SEO settings');
-    }
-  };
+  const { about, contact, seoSettings: seoSettings } = useSiteContent();
+  const seoData = seoSettings || {};
 
   // Use database settings as defaults if not provided
-  const finalTitle = title || seoSettings?.default_title || 'Sunday Daniel Aniedeh - Web Developer & Tech Enthusiast';
-  const finalDescription = description || seoSettings?.default_description || 'Portfolio of Sunday Daniel Aniedeh. Passionate about web development, building projects with React, Node.js, and modern technologies.';
-  const finalKeywords = keywords || seoSettings?.default_keywords || 'Sunday Daniel Aniedeh, Web Developer, Tech Enthusiast, React Developer, Node.js, Web Development';
-  const finalOgImage = ogImage || seoSettings?.og_image_url || 'https://sunnybest.ulishalimited.com/profile.jpg';
-  const finalAuthor = author || seoSettings?.author_name || 'Sunday Daniel Aniedeh';
-  const domainUrl = seoSettings?.domain_url || 'https://sunnybest.ulishalimited.com';
-  const siteName = seoSettings?.site_name || 'Sunday Daniel Aniedeh Portfolio';
+  const finalTitle = title || seoData.default_title || 'Sunday Daniel Aniedeh - Web Developer & Tech Enthusiast';
+  const finalDescription = description || seoData.default_description || 'Portfolio of Sunday Daniel Aniedeh. Passionate about web development, building projects with React, Node.js, and modern technologies.';
+  const finalKeywords = keywords || seoData.default_keywords || 'Sunday Daniel Aniedeh, Web Developer, Tech Enthusiast, React Developer, Node.js, Web Development';
+  const finalOgImage = ogImage || seoData.og_image_url || 'https://sunnybest.ulishalimited.com/profile.jpg';
+  const finalAuthor = author || seoData.author_name || 'Sunday Daniel Aniedeh';
+  const domainUrl = seoData.domain_url || 'https://sunnybest.ulishalimited.com';
+  const siteName = seoData.site_name || 'Sunday Daniel Aniedeh Portfolio';
   const canonicalUrl = `${domainUrl}${location.pathname}`;
 
   // Extract social media links from content
@@ -87,10 +73,10 @@ export default function SEO({
       { name: 'twitter:title', content: finalTitle },
       { name: 'twitter:description', content: finalDescription },
       { name: 'twitter:image', content: finalOgImage },
-      { name: 'twitter:site', content: seoSettings?.twitter_handle || '@yourusername' },
+      { name: 'twitter:site', content: seoData.twitter_handle || '@yourusername' },
       
       // Additional
-      { name: 'theme-color', content: seoSettings?.theme_color || '#000000' },
+      { name: 'theme-color', content: seoData.theme_color || '#000000' },
       { name: 'mobile-web-app-capable', content: 'yes' },
       { name: 'apple-mobile-web-app-capable', content: 'yes' },
     ];
@@ -138,10 +124,10 @@ export default function SEO({
     scriptTag.textContent = JSON.stringify(schema);
 
     // Google Analytics
-    if (seoSettings?.google_analytics_id) {
+    if (seoData.google_analytics_id) {
       const gaScript = document.createElement('script');
       gaScript.async = true;
-      gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${seoSettings.google_analytics_id}`;
+      gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${seoData.google_analytics_id}`;
       if (!document.querySelector(`script[src="${gaScript.src}"]`)) {
         document.head.appendChild(gaScript);
       }
@@ -149,20 +135,20 @@ export default function SEO({
       window.dataLayer = window.dataLayer || [];
       function gtag(){window.dataLayer.push(arguments);}
       gtag('js', new Date());
-      gtag('config', seoSettings.google_analytics_id);
+      gtag('config', seoData.google_analytics_id);
     }
 
     // Google Site Verification
-    if (seoSettings?.google_site_verification) {
+    if (seoData.google_site_verification) {
       let verificationMeta = document.querySelector('meta[name="google-site-verification"]');
       if (!verificationMeta) {
         verificationMeta = document.createElement('meta');
         verificationMeta.setAttribute('name', 'google-site-verification');
         document.head.appendChild(verificationMeta);
       }
-      verificationMeta.setAttribute('content', seoSettings.google_site_verification);
+      verificationMeta.setAttribute('content', seoData.google_site_verification);
     }
-  }, [finalTitle, finalDescription, finalKeywords, finalOgImage, canonicalUrl, finalAuthor, socialLinks, seoSettings]);
+  }, [finalTitle, finalDescription, finalKeywords, finalOgImage, canonicalUrl, finalAuthor, socialLinks, seoData]);
 
   return null;
 }
