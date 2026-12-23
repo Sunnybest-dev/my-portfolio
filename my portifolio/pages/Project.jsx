@@ -12,8 +12,9 @@ const staggerItem = {
 };
 
 export default function Projects() {
-  const { projects } = useSiteContent();
-  const projectsList = Array.isArray(projects.projects) ? projects.projects : [];
+  const { projects, projectsPage } = useSiteContent();
+  const page = projectsPage || {};
+  const projectsList = Array.isArray(projects) ? projects : [];
 
   return (
     <>
@@ -25,9 +26,9 @@ export default function Projects() {
       <section className="bg-black text-white min-h-screen px-4 sm:px-6 py-20 sm:py-32">
       <div className="max-w-6xl mx-auto">
         <motion.div className="text-center mb-12 sm:mb-20" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <p className="text-xs uppercase tracking-widest text-yellow-500 mb-4">{projects.subtitle}</p>
-          <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6">{projects.title}</h2>
-          <p className="text-gray-400 max-w-2xl mx-auto text-sm sm:text-base">{projects.description}</p>
+          <p className="text-xs uppercase tracking-widest text-yellow-500 mb-4">{page.subtitle}</p>
+          <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6">{page.title}</h2>
+          <p className="text-gray-400 max-w-2xl mx-auto text-sm sm:text-base">{page.description}</p>
         </motion.div>
 
         {projectsList.length > 0 && (
@@ -65,10 +66,10 @@ export default function Projects() {
         )}
 
         <motion.div className="bg-gradient-to-r from-yellow-600/20 to-purple-600/20 rounded-3xl p-8 sm:p-12 text-center" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-          <h3 className="text-2xl sm:text-3xl font-bold mb-4">{projects.cta_heading}</h3>
-          <p className="text-gray-400 mb-6 sm:mb-8 max-w-2xl mx-auto text-sm sm:text-base">{projects.cta_description}</p>
-          <motion.a href={projects.cta_button_href} className="inline-block px-8 sm:px-10 py-3 sm:py-4 rounded-full bg-yellow-600 font-semibold text-sm sm:text-base" whileHover={{ scale: 1.05, backgroundColor: 'rgb(202 138 4)' }}>
-            {projects.cta_button_text}
+          <h3 className="text-2xl sm:text-3xl font-bold mb-4">{page.cta_heading}</h3>
+          <p className="text-gray-400 mb-6 sm:mb-8 max-w-2xl mx-auto text-sm sm:text-base">{page.cta_description}</p>
+          <motion.a href={page.cta_button_href} className="inline-block px-8 sm:px-10 py-3 sm:py-4 rounded-full bg-yellow-600 font-semibold text-sm sm:text-base" whileHover={{ scale: 1.05, backgroundColor: 'rgb(202 138 4)' }}>
+            {page.cta_button_text}
           </motion.a>
         </motion.div>
       </div>
