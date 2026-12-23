@@ -1,103 +1,114 @@
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSiteContent } from '../src/context/SiteContentContext';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 export default function Navbar() {
   const location = useLocation();
   const { navbar } = useSiteContent();
   const navLinks = Array.isArray(navbar.nav_links) ? navbar.nav_links : [];
   const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener('scroll', onScroll);
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => setIsOpen(false), [location.pathname]);
+
+  const extraLinks = [
+    { label: 'Apps', path: '/apps' },
+    { label: 'Gallery', path: '/gallery' },
+  ];
+  const allLinks = [...navLinks, ...extraLinks.filter(e => !navLinks.find(n => n.path === e.path))];
 
   return (
-    <motion.nav
-      className="fixed top-0 left-0 w-full z-50 bg-black/80 backdrop-blur-md px-4 sm:px-10 py-5 flex justify-between items-center"
-      initial={{ y: -80, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-    >
-      <motion.span
-        className="text-white font-semibold tracking-[0.35em] text-sm sm:text-base"
-        whileHover={{ scale: 1.05 }}
-        transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+    <>
+      <motion.nav
+        className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${scrolled ? 'bg-black/80 backdrop-blur-xl border-b border-white/5 shadow-2xl shadow-black/50' : 'bg-transparent'}`}
+        initial={{ y: -80, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       >
-        {navbar.logo_text || 'ES'}
-      </motion.span>
-
-      {/* Desktop Menu */}
-      <div className="hidden md:flex gap-8 text-xs uppercase tracking-widest text-gray-300">
-        {navLinks.map(({ path, label }) => (
-          <Link key={path} to={path} className="relative py-2">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex justify-between items-center">
+          <Link to="/">
             <motion.span
-              className="relative z-10 block"
-              whileHover={{ color: '#fff' }}
-              transition={{ duration: 0.2 }}
+              className="text-white font-black tracking-[0.3em] text-sm sm:text-base bg-gradient-to-r from-yellow-400 to-orange-400 bg-clip-text text-transparent"
+              whileHover={{ scale: 1.05 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 25 }}
             >
-              {label}
+              {navbar.logo_text || 'ES'}
             </motion.span>
-            {location.pathname === path && (
-              <motion.span
-                className="absolute bottom-0 left-0 right-0 h-0.5 bg-yellow-500"
-                layoutId="navbar-underline"
-                transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-              />
-            )}
-            {location.pathname !== path && (
-              <motion.span
-                className="absolute bottom-0 left-0 right-0 h-0.5 bg-yellow-500 origin-left"
-                initial={{ scaleX: 0 }}
-                whileHover={{ scaleX: 1 }}
-                transition={{ duration: 0.25 }}
-              />
-            )}
           </Link>
-        ))}
-      </div>
 
-      {/* Mobile Menu Button */}
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="md:hidden text-white p-2"
-        aria-label="Toggle menu"
-      >
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          {isOpen ? (
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-          ) : (
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-          )}
-        </svg>
-      </button>
+          {/* Desktop */}
+          <div className="hidden md:flex items-center gap-1">
+            {allLinks.map(({ path, label }) => {
+              const active = location.pathname === path;
+              return (
+                <Link key={path} to={path}>
+                  <motion.span
+                    className={`relative px-4 py-2 rounded-full text-xs uppercase tracking-widest transition-colors block ${active ? 'text-black' : 'text-gray-400 hover:text-white'}`}
+                    whileHover={{ scale: 1.05 }}
+                    transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="nav-pill"
+                        className="absolute inset-0 bg-yellow-500 rounded-full"
+                        transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                      />
+                    )}
+                    <span className="relative z-10">{label}</span>
+                  </motion.span>
+                </Link>
+              );
+            })}
+          </div>
 
-      {/* Mobile Menu */}
+          {/* Mobile toggle */}
+          <motion.button
+            onClick={() => setIsOpen(!isOpen)}
+            className="md:hidden w-10 h-10 flex flex-col items-center justify-center gap-1.5"
+            whileTap={{ scale: 0.9 }}
+          >
+            <motion.span className="w-6 h-0.5 bg-white block" animate={isOpen ? { rotate: 45, y: 8 } : { rotate: 0, y: 0 }} transition={{ duration: 0.2 }} />
+            <motion.span className="w-6 h-0.5 bg-white block" animate={isOpen ? { opacity: 0 } : { opacity: 1 }} transition={{ duration: 0.2 }} />
+            <motion.span className="w-6 h-0.5 bg-white block" animate={isOpen ? { rotate: -45, y: -8 } : { rotate: 0, y: 0 }} transition={{ duration: 0.2 }} />
+          </motion.button>
+        </div>
+      </motion.nav>
+
+      {/* Mobile menu */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="absolute top-full left-0 w-full bg-black/95 backdrop-blur-md md:hidden"
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-40 bg-black/95 backdrop-blur-xl flex flex-col items-center justify-center gap-6 md:hidden"
+            initial={{ opacity: 0, clipPath: 'circle(0% at calc(100% - 2.5rem) 2.5rem)' }}
+            animate={{ opacity: 1, clipPath: 'circle(150% at calc(100% - 2.5rem) 2.5rem)' }}
+            exit={{ opacity: 0, clipPath: 'circle(0% at calc(100% - 2.5rem) 2.5rem)' }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="flex flex-col p-6 space-y-4">
-              {navLinks.map(({ path, label }) => (
+            {allLinks.map(({ path, label }, i) => (
+              <motion.div
+                key={path}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.06 }}
+              >
                 <Link
-                  key={path}
                   to={path}
-                  onClick={() => setIsOpen(false)}
-                  className={`text-sm uppercase tracking-widest py-3 px-4 rounded-xl ${
-                    location.pathname === path
-                      ? 'bg-yellow-600 text-white'
-                      : 'text-gray-300 hover:bg-zinc-800'
-                  }`}
+                  className={`text-3xl font-bold uppercase tracking-widest ${location.pathname === path ? 'text-yellow-400' : 'text-white/60 hover:text-white'} transition-colors`}
                 >
                   {label}
                 </Link>
-              ))}
-            </div>
+              </motion.div>
+            ))}
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.nav>
+    </>
   );
 }

@@ -130,6 +130,7 @@ export default function AdminFieldRenderer({ contentKey: key, value, updateField
               <textarea placeholder="Description" value={project.description || ''} onChange={(e) => updateArrayItem(key, i, { ...project, description: e.target.value })} className="w-full p-3 mb-3 bg-zinc-900 rounded-xl border border-zinc-800 outline-none" rows={2} />
               <input placeholder="Tech (comma-separated)" value={Array.isArray(project.tech) ? project.tech.join(', ') : ''} onChange={(e) => updateArrayItem(key, i, { ...project, tech: e.target.value.split(',').map(t => t.trim()) })} className="w-full p-3 mb-3 bg-zinc-900 rounded-xl border border-zinc-800 outline-none" />
               <input placeholder="Project URL" value={project.project_url || ''} onChange={(e) => updateArrayItem(key, i, { ...project, project_url: e.target.value })} className="w-full p-3 mb-3 bg-zinc-900 rounded-xl border border-zinc-800 outline-none" />
+              <input placeholder="Image URL (optional, overrides screenshot)" value={project.image_url || ''} onChange={(e) => updateArrayItem(key, i, { ...project, image_url: e.target.value })} className="w-full p-3 mb-3 bg-zinc-900 rounded-xl border border-zinc-800 outline-none" />
               <button onClick={() => removeArrayItem(key, i)} className="w-full py-2 bg-red-600 rounded-xl text-sm">Remove Project</button>
             </div>
           ))}
@@ -171,6 +172,44 @@ export default function AdminFieldRenderer({ contentKey: key, value, updateField
             </div>
           ))}
           <button onClick={() => addArrayItem(key, { institution: '', degree: '', year: '', gpa: '' })} className="mt-2 px-4 py-2 bg-green-600 rounded-xl text-sm">+ Add Education</button>
+        </div>
+      );
+    }
+    if (key === 'gallery_items') {
+      return (
+        <div className="bg-zinc-900 rounded-xl p-6">
+          <label className="block text-sm text-gray-400 mb-4">Gallery Items</label>
+          <p className="text-xs text-gray-500 mb-4">Add images with titles and categories. Click a category to filter on the gallery page.</p>
+          {value.map((gitem, i) => (
+            <div key={i} className="mb-4 p-4 bg-black rounded-xl border border-zinc-800">
+              {gitem.image_url && <img src={gitem.image_url} alt={gitem.title} className="w-full h-32 object-cover rounded-xl mb-3" />}
+              <input placeholder="Image URL" value={gitem.image_url || ''} onChange={(e) => updateArrayItem(key, i, { ...gitem, image_url: e.target.value })} className="w-full p-3 mb-3 bg-zinc-900 rounded-xl border border-zinc-800 outline-none" />
+              <input placeholder="Title" value={gitem.title || ''} onChange={(e) => updateArrayItem(key, i, { ...gitem, title: e.target.value })} className="w-full p-3 mb-3 bg-zinc-900 rounded-xl border border-zinc-800 outline-none" />
+              <input placeholder="Category (e.g. Web, Mobile, Design)" value={gitem.category || ''} onChange={(e) => updateArrayItem(key, i, { ...gitem, category: e.target.value })} className="w-full p-3 mb-3 bg-zinc-900 rounded-xl border border-zinc-800 outline-none" />
+              <textarea placeholder="Description (optional)" value={gitem.description || ''} onChange={(e) => updateArrayItem(key, i, { ...gitem, description: e.target.value })} className="w-full p-3 mb-3 bg-zinc-900 rounded-xl border border-zinc-800 outline-none" rows={2} />
+              <button onClick={() => removeArrayItem(key, i)} className="w-full py-2 bg-red-600 rounded-xl text-sm">Remove</button>
+            </div>
+          ))}
+          <button onClick={() => addArrayItem(key, { image_url: '', title: '', category: '', description: '' })} className="mt-2 px-4 py-2 bg-green-600 rounded-xl text-sm">+ Add Image</button>
+        </div>
+      );
+    }
+    if (key === 'apps_list') {
+      return (
+        <div className="bg-zinc-900 rounded-xl p-6">
+          <label className="block text-sm text-gray-400 mb-4">Apps</label>
+          {value.map((app, i) => (
+            <div key={i} className="mb-4 p-4 bg-black rounded-xl border border-zinc-800">
+              <input placeholder="App Name" value={app.name || ''} onChange={(e) => updateArrayItem(key, i, { ...app, name: e.target.value })} className="w-full p-3 mb-3 bg-zinc-900 rounded-xl border border-zinc-800 outline-none" />
+              <textarea placeholder="Description" value={app.description || ''} onChange={(e) => updateArrayItem(key, i, { ...app, description: e.target.value })} className="w-full p-3 mb-3 bg-zinc-900 rounded-xl border border-zinc-800 outline-none" rows={2} />
+              <input placeholder="Platform (e.g. iOS, Android, Web)" value={app.platform || ''} onChange={(e) => updateArrayItem(key, i, { ...app, platform: e.target.value })} className="w-full p-3 mb-3 bg-zinc-900 rounded-xl border border-zinc-800 outline-none" />
+              <input placeholder="App Store / Play Store URL" value={app.store_url || ''} onChange={(e) => updateArrayItem(key, i, { ...app, store_url: e.target.value })} className="w-full p-3 mb-3 bg-zinc-900 rounded-xl border border-zinc-800 outline-none" />
+              <input placeholder="App Icon URL" value={app.icon_url || ''} onChange={(e) => updateArrayItem(key, i, { ...app, icon_url: e.target.value })} className="w-full p-3 mb-3 bg-zinc-900 rounded-xl border border-zinc-800 outline-none" />
+              <input placeholder="Tech (comma-separated)" value={Array.isArray(app.tech) ? app.tech.join(', ') : ''} onChange={(e) => updateArrayItem(key, i, { ...app, tech: e.target.value.split(',').map(t => t.trim()) })} className="w-full p-3 mb-3 bg-zinc-900 rounded-xl border border-zinc-800 outline-none" />
+              <button onClick={() => removeArrayItem(key, i)} className="w-full py-2 bg-red-600 rounded-xl text-sm">Remove App</button>
+            </div>
+          ))}
+          <button onClick={() => addArrayItem(key, { name: '', description: '', platform: '', store_url: '', icon_url: '', tech: [] })} className="mt-2 px-4 py-2 bg-green-600 rounded-xl text-sm">+ Add App</button>
         </div>
       );
     }

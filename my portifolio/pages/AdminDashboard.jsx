@@ -5,6 +5,7 @@ import { signOut, onAuthStateChanged } from 'firebase/auth';
 import { db, auth } from '../src/lib/firebase';
 import AdminEditSEO from '../component/admin/AdminEditSEO';
 import AdminFieldRenderer from '../component/admin/AdminFieldRenderer';
+import AdminEditX from '../component/admin/AdminEditX';
 
 const DEFAULTS = {
   home: {
@@ -73,11 +74,33 @@ const DEFAULTS = {
     summary: 'Passionate developer with experience building modern web applications.',
     work_history: [], education: [], certifications: [],
   },
+  apps: {
+    subtitle: 'My Apps', title: 'Mobile & Desktop Apps',
+    description: 'Apps I have built and published',
+    apps_list: [],
+  },
+  gallery: {
+    subtitle: 'My Work', title: 'Gallery',
+    description: 'A visual showcase of projects and work done',
+    gallery_items: [],
+  },
+  x: {
+    username: '@yourusername',
+    profile_url: 'https://x.com/yourusername',
+    bio: 'Developer & creator sharing insights on tech and building in public.',
+    followers: '0',
+    monetization_enabled: false,
+    subscriptions_price: '$5/month',
+    subscriptions_perks: ['Exclusive content', 'Early access', 'Direct DMs'],
+    pinned_tweet_url: '',
+    featured_posts: [],
+  },
 };
 
 const TABLES = {
   home: 'home_content', about: 'about_content', projects: 'projects_content',
   contact: 'contact_content', navbar: 'navbar_content', resume: 'resume_content',
+  apps: 'apps_content', x: 'x_content', gallery: 'gallery_content',
 };
 
 export default function AdminDashboard() {
@@ -158,14 +181,14 @@ export default function AdminDashboard() {
 
       <div className="flex flex-col lg:flex-row">
         <aside className="w-full lg:w-64 bg-zinc-900 p-4 sm:p-6 border-b lg:border-b-0 lg:border-r border-zinc-800">
-          <div className="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-x-visible">
-            {['home', 'about', 'projects', 'contact', 'navbar', 'resume', 'seo'].map((tab) => (
+          <div className="flex lg:flex-col gap-2 overflow-x-hidden lg:overflow-x-visible flex-wrap lg:flex-nowrap">
+            {['home', 'about', 'projects', 'apps', 'gallery', 'contact', 'navbar', 'resume', 'x', 'seo'].map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
                 className={`whitespace-nowrap lg:w-full text-left px-4 py-3 rounded-xl capitalize ${activeTab === tab ? 'bg-yellow-600' : 'hover:bg-zinc-800'}`}
               >
-                {tab === 'seo' ? 'SEO & Domain' : tab}
+                {tab === 'seo' ? 'SEO & Domain' : tab === 'x' ? 'X / Twitter' : tab === 'apps' ? 'Apps' : tab === 'gallery' ? 'Gallery' : tab}
               </button>
             ))}
           </div>
@@ -174,6 +197,8 @@ export default function AdminDashboard() {
         <main className="flex-1 p-4 sm:p-6 lg:p-8">
           {activeTab === 'seo' ? (
             <AdminEditSEO />
+          ) : activeTab === 'x' ? (
+            <AdminEditX />
           ) : (
             <div className="max-w-4xl">
               <h2 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8 capitalize">{activeTab} Content</h2>

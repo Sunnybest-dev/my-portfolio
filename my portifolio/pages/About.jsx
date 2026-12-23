@@ -1,17 +1,10 @@
 import { motion } from 'framer-motion';
 import { useSiteContent } from '../src/context/SiteContentContext';
 import SEO from '../component/SEO';
-
 import GitHubActivity from '../component/GitHubActivity';
 
-const staggerContainer = {
-  animate: { transition: { staggerChildren: 0.1, delayChildren: 0.2 } }
-};
-
-const staggerItem = {
-  initial: { opacity: 0, y: 24 },
-  animate: { opacity: 1, y: 0 }
-};
+const reveal = { initial: { opacity: 0, y: 40 }, animate: { opacity: 1, y: 0 } };
+const stagger = { animate: { transition: { staggerChildren: 0.08, delayChildren: 0.1 } } };
 
 export default function About() {
   const { about } = useSiteContent();
@@ -23,83 +16,126 @@ export default function About() {
 
   return (
     <>
-      <SEO 
+      <SEO
         title="About - Sunday Daniel Aniedeh | Full Stack Developer"
-        description="Learn about Sunday Daniel Aniedeh's experience, skills, and expertise in full stack development. Specializing in React, Node.js, and modern web technologies."
-        keywords="About Sunday Daniel Aniedeh, Developer Experience, Skills, Web Development Expertise, React Expert, Node.js Developer"
+        description="Learn about Sunday Daniel Aniedeh's experience, skills, and expertise in full stack development."
+        keywords="About Sunday Daniel Aniedeh, Developer Experience, Skills, React Expert"
       />
-      <section className="bg-black text-white min-h-screen px-4 sm:px-6 py-20 sm:py-32">
-      <div className="max-w-6xl mx-auto">
-        <motion.div className="text-center mb-12 sm:mb-20" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <p className="text-xs uppercase tracking-widest text-yellow-500 mb-4">{about.subtitle}</p>
-          <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6">{about.title}</h2>
-        </motion.div>
+      <section className="bg-black text-white min-h-screen px-4 sm:px-6 py-24 sm:py-36">
+        <div className="max-w-6xl mx-auto">
 
-        <motion.div className="grid md:grid-cols-2 gap-8 sm:gap-16 items-center mb-20 sm:mb-32" variants={staggerContainer} initial="initial" whileInView="animate" viewport={{ once: true }}>
-          <motion.div className="bg-zinc-900 rounded-3xl p-8 sm:p-12 relative" variants={staggerItem} whileHover={{ scale: 1.05 }}>
-            <div className="absolute -top-6 -left-6 w-32 h-32 rounded-full bg-yellow-600/40 blur-2xl animate-pulse" />
-            <h2 className="text-5xl sm:text-6xl font-bold text-white mb-4">{about.experience_value}</h2>
-            <p className="uppercase tracking-widest mt-2 text-gray-300 mb-2 text-sm sm:text-base">{about.experience_label}</p>
-            {experienceItems.map((item, i) => (
-              <div key={i} className="mt-2 text-xs sm:text-sm text-gray-400">{item}</div>
-            ))}
+          {/* Header */}
+          <motion.div className="text-center mb-20" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+            <p className="text-xs uppercase tracking-widest text-yellow-500 mb-4">{about.subtitle}</p>
+            <h1 className="text-5xl sm:text-6xl md:text-7xl font-black mb-6 bg-gradient-to-r from-white via-gray-200 to-gray-500 bg-clip-text text-transparent">
+              {about.title}
+            </h1>
           </motion.div>
 
-          <motion.div variants={staggerItem}>
-            <h3 className="text-2xl sm:text-3xl font-semibold mb-4 sm:mb-6">{about.main_heading}</h3>
-            <p className="text-gray-400 mb-6 sm:mb-10 leading-relaxed text-sm sm:text-base">{about.main_description}</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-              {serviceCards.map((card, i) => (
-                <motion.div key={i} className="bg-zinc-900 rounded-2xl p-4 sm:p-6" whileHover={{ scale: 1.05, backgroundColor: 'rgb(39 39 42)' }}>
-                  <h4 className="font-semibold mb-2 text-sm sm:text-base">{card.emoji} {card.title}</h4>
-                  <p className="text-xs sm:text-sm text-gray-400">{card.description}</p>
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
-        </motion.div>
-
-        {skillsSections.length > 0 && (
-          <div className="mb-20 sm:mb-32">
-            <h3 className="text-2xl sm:text-3xl font-semibold mb-6 sm:mb-10 text-center">{about.skills_heading}</h3>
-            <motion.div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8" variants={staggerContainer} initial="initial" whileInView="animate" viewport={{ once: true }}>
-              {skillsSections.map((section, i) => (
-                <motion.div key={i} className="bg-zinc-900 rounded-3xl p-6 sm:p-8" variants={staggerItem} whileHover={{ backgroundColor: 'rgb(39 39 42)' }}>
-                  <h4 className={`text-lg sm:text-xl font-semibold mb-4 ${section.color}`}>{section.title}</h4>
-                  <ul className="space-y-2 text-gray-400 text-sm sm:text-base list-none">
-                    {section.skills.map((skill, j) => (
-                      <li key={j} className="flex items-center gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-yellow-500 flex-shrink-0"></span>
-                        <span>{skill}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </motion.div>
-              ))}
+          {/* Experience + Description */}
+          <motion.div className="grid md:grid-cols-2 gap-6 mb-16" variants={stagger} initial="initial" whileInView="animate" viewport={{ once: true }}>
+            <motion.div
+              variants={reveal}
+              className="relative rounded-3xl p-10 border border-zinc-800 bg-zinc-900/60 backdrop-blur-sm overflow-hidden group hover:border-yellow-600/40 transition-colors"
+              whileHover={{ y: -4 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+            >
+              <div className="absolute -top-10 -left-10 w-40 h-40 bg-yellow-500/10 rounded-full blur-3xl group-hover:bg-yellow-500/20 transition-all" />
+              <p className="text-7xl font-black text-yellow-400 mb-2">{about.experience_value}</p>
+              <p className="text-gray-300 uppercase tracking-widest text-sm mb-6">{about.experience_label}</p>
+              <div className="space-y-2">
+                {experienceItems.map((item, i) => (
+                  <div key={i} className="flex items-center gap-3 text-gray-400 text-sm">
+                    <span className="w-1.5 h-1.5 rounded-full bg-yellow-500 flex-shrink-0" />
+                    {item}
+                  </div>
+                ))}
+              </div>
             </motion.div>
-          </div>
-        )}
 
-        {socialPlatforms.length > 0 && (
-          <div className="text-center mb-20 sm:mb-32">
-            <p className="text-xs tracking-widest uppercase text-gray-400 mb-6 sm:mb-10">{about.connect_heading}</p>
-            <div className="flex flex-wrap justify-center gap-3 sm:gap-6">
-              {socialPlatforms.map((platform, i) => (
-                <motion.a key={i} href="#" className="px-6 sm:px-8 py-3 sm:py-4 bg-zinc-900 rounded-full text-xs sm:text-sm" whileHover={{ scale: 1.1, backgroundColor: 'rgb(202 138 4)' }}>
-                  {platform}
-                </motion.a>
-              ))}
+            <motion.div variants={reveal} className="flex flex-col justify-center">
+              <h2 className="text-2xl sm:text-3xl font-bold mb-4 leading-tight">{about.main_heading}</h2>
+              <p className="text-gray-400 leading-relaxed mb-8">{about.main_description}</p>
+              <div className="grid grid-cols-2 gap-3">
+                {serviceCards.map((card, i) => (
+                  <motion.div
+                    key={i}
+                    className="p-4 rounded-2xl border border-zinc-800 bg-zinc-900/50 hover:border-yellow-600/40 transition-colors group"
+                    whileHover={{ y: -3, scale: 1.02 }}
+                    transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+                  >
+                    <span className="text-2xl mb-2 block">{card.emoji}</span>
+                    <h4 className="font-semibold text-sm mb-1 group-hover:text-yellow-400 transition-colors">{card.title}</h4>
+                    <p className="text-xs text-gray-500">{card.description}</p>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+
+          {/* Skills */}
+          {skillsSections.length > 0 && (
+            <div className="mb-20">
+              <motion.h2
+                className="text-2xl sm:text-3xl font-bold text-center mb-10"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+              >
+                {about.skills_heading}
+              </motion.h2>
+              <motion.div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5" variants={stagger} initial="initial" whileInView="animate" viewport={{ once: true }}>
+                {skillsSections.map((section, i) => (
+                  <motion.div
+                    key={i}
+                    variants={reveal}
+                    className="p-6 rounded-3xl border border-zinc-800 bg-zinc-900/50 backdrop-blur-sm hover:border-yellow-600/30 transition-colors"
+                    whileHover={{ y: -4 }}
+                    transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                  >
+                    <h3 className={`text-lg font-bold mb-4 ${section.color || 'text-yellow-400'}`}>{section.title}</h3>
+                    <ul className="space-y-2">
+                      {(section.skills || []).map((skill, j) => (
+                        <li key={j} className="flex items-center gap-2 text-gray-400 text-sm">
+                          <span className="w-1.5 h-1.5 rounded-full bg-yellow-500/60 flex-shrink-0" />
+                          {skill}
+                        </li>
+                      ))}
+                    </ul>
+                  </motion.div>
+                ))}
+              </motion.div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* GitHub Activity */}
-        <div className="mb-20 sm:mb-32">
-          <h3 className="text-2xl sm:text-3xl font-semibold mb-6 sm:mb-10 text-center">GitHub Activity</h3>
-          <GitHubActivity username={githubUsername} />
+          {/* Connect */}
+          {socialPlatforms.length > 0 && (
+            <motion.div className="text-center mb-20" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+              <p className="text-xs uppercase tracking-widest text-gray-500 mb-6">{about.connect_heading}</p>
+              <div className="flex flex-wrap justify-center gap-3">
+                {socialPlatforms.map((platform, i) => (
+                  <motion.a
+                    key={i}
+                    href="#"
+                    className="px-6 py-3 rounded-full border border-zinc-800 text-sm text-gray-400 hover:border-yellow-500/50 hover:text-yellow-400 hover:bg-yellow-500/5 transition-all"
+                    whileHover={{ scale: 1.08, y: -2 }}
+                    transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+                  >
+                    {platform}
+                  </motion.a>
+                ))}
+              </div>
+            </motion.div>
+          )}
+
+          {/* GitHub */}
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+            <h2 className="text-2xl font-bold text-center mb-8">GitHub Activity</h2>
+            <GitHubActivity username={githubUsername} />
+          </motion.div>
+
         </div>
-      </div>
-    </section>
+      </section>
     </>
   );
 }

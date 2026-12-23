@@ -11,6 +11,8 @@ import About from "../pages/About";
 import Projects from "../pages/Project";
 import Contact from "../pages/Contact";
 import Resume from "../pages/Resume";
+import Apps from "../pages/Apps";
+import Gallery from "../pages/Gallery";
 import AdminLogin from "../pages/AdminLogin";
 import AdminDashboard from "../pages/AdminDashboard";
 import AdminMessages from "../pages/AdminMessages";
@@ -83,6 +85,8 @@ function App() {
                   <Route path="/" element={<Home />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/projects" element={<Projects />} />
+                  <Route path="/apps" element={<Apps />} />
+                  <Route path="/gallery" element={<Gallery />} />
                   <Route path="/contact" element={<Contact />} />
                   <Route path="/resume" element={<Resume />} />
                 </Routes>
