@@ -11,7 +11,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     window.addEventListener('scroll', onScroll);
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -27,16 +27,18 @@ export default function Navbar() {
   return (
     <>
       <motion.nav
-        className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${scrolled ? 'bg-black/80 backdrop-blur-xl border-b border-white/5 shadow-2xl shadow-black/50' : 'bg-transparent'}`}
-        initial={{ y: -80, opacity: 0 }}
+        className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 ${
+          scrolled ? 'bg-black/75 backdrop-blur-2xl border-b border-white/5 shadow-2xl shadow-black/60' : 'bg-transparent'
+        }`}
+        initial={{ y: -70, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex justify-between items-center">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-4 flex justify-between items-center">
           <Link to="/">
             <motion.span
-              className="text-white font-black tracking-[0.3em] text-sm sm:text-base bg-gradient-to-r from-yellow-400 to-orange-400 bg-clip-text text-transparent"
-              whileHover={{ scale: 1.05 }}
+              className="font-display font-extrabold tracking-[0.25em] text-sm sm:text-base text-gradient-gold"
+              whileHover={{ scale: 1.04 }}
               transition={{ type: 'spring', stiffness: 400, damping: 25 }}
             >
               {navbar.logo_text || 'ES'}
@@ -44,14 +46,16 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop */}
-          <div className="hidden md:flex items-center gap-1">
+          <div className="hidden md:flex items-center gap-0.5">
             {allLinks.map(({ path, label }) => {
               const active = location.pathname === path;
               return (
                 <Link key={path} to={path}>
                   <motion.span
-                    className={`relative px-4 py-2 rounded-full text-xs uppercase tracking-widest transition-colors block ${active ? 'text-black' : 'text-gray-400 hover:text-white'}`}
-                    whileHover={{ scale: 1.05 }}
+                    className={`relative px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.15em] transition-colors block font-body ${
+                      active ? 'text-black' : 'text-zinc-400 hover:text-white'
+                    }`}
+                    whileHover={{ scale: 1.04 }}
                     transition={{ type: 'spring', stiffness: 400, damping: 25 }}
                   >
                     {active && (
@@ -71,12 +75,13 @@ export default function Navbar() {
           {/* Mobile toggle */}
           <motion.button
             onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden w-10 h-10 flex flex-col items-center justify-center gap-1.5"
+            className="md:hidden w-9 h-9 flex flex-col items-center justify-center gap-1.5 z-50"
             whileTap={{ scale: 0.9 }}
+            aria-label="Toggle menu"
           >
-            <motion.span className="w-6 h-0.5 bg-white block" animate={isOpen ? { rotate: 45, y: 8 } : { rotate: 0, y: 0 }} transition={{ duration: 0.2 }} />
-            <motion.span className="w-6 h-0.5 bg-white block" animate={isOpen ? { opacity: 0 } : { opacity: 1 }} transition={{ duration: 0.2 }} />
-            <motion.span className="w-6 h-0.5 bg-white block" animate={isOpen ? { rotate: -45, y: -8 } : { rotate: 0, y: 0 }} transition={{ duration: 0.2 }} />
+            <motion.span className="w-5 h-0.5 bg-white block rounded-full" animate={isOpen ? { rotate: 45, y: 8 } : { rotate: 0, y: 0 }} transition={{ duration: 0.25 }} />
+            <motion.span className="w-5 h-0.5 bg-white block rounded-full" animate={isOpen ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }} transition={{ duration: 0.25 }} />
+            <motion.span className="w-5 h-0.5 bg-white block rounded-full" animate={isOpen ? { rotate: -45, y: -8 } : { rotate: 0, y: 0 }} transition={{ duration: 0.25 }} />
           </motion.button>
         </div>
       </motion.nav>
@@ -85,22 +90,24 @@ export default function Navbar() {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="fixed inset-0 z-40 bg-black/95 backdrop-blur-xl flex flex-col items-center justify-center gap-6 md:hidden"
+            className="fixed inset-0 z-40 bg-black/96 backdrop-blur-2xl flex flex-col items-center justify-center gap-5 md:hidden"
             initial={{ opacity: 0, clipPath: 'circle(0% at calc(100% - 2.5rem) 2.5rem)' }}
             animate={{ opacity: 1, clipPath: 'circle(150% at calc(100% - 2.5rem) 2.5rem)' }}
             exit={{ opacity: 0, clipPath: 'circle(0% at calc(100% - 2.5rem) 2.5rem)' }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           >
             {allLinks.map(({ path, label }, i) => (
               <motion.div
                 key={path}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.06 }}
+                transition={{ delay: i * 0.07 + 0.1 }}
               >
                 <Link
                   to={path}
-                  className={`text-3xl font-bold uppercase tracking-widest ${location.pathname === path ? 'text-yellow-400' : 'text-white/60 hover:text-white'} transition-colors`}
+                  className={`font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-[0.15em] transition-colors ${
+                    location.pathname === path ? 'text-yellow-400' : 'text-white/50 hover:text-white'
+                  }`}
                 >
                   {label}
                 </Link>
