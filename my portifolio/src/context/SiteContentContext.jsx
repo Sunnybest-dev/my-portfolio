@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react';
-import { supabase } from '../supabaseClient';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '../lib/firebase';
 
 const SiteContentContext = createContext();
 
@@ -98,20 +99,26 @@ const defaultContent = {
   }
 };
 
+async function fetchDoc(collection, fallback) {
+  try {
+    const snap = await getDoc(doc(db, collection, 'main'));
+    return snap.exists() ? snap.data() : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export function SiteContentProvider({ children }) {
   const [content, setContent] = useState(defaultContent);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchAllContent();
-    
-    // Listen for storage events to refresh when admin saves
+
     const handleStorageChange = () => fetchAllContent();
     window.addEventListener('storage', handleStorageChange);
-    
-    // Refresh content every 10 seconds
     const interval = setInterval(fetchAllContent, 10000);
-    
+
     return () => {
       window.removeEventListener('storage', handleStorageChange);
       clearInterval(interval);
@@ -119,30 +126,17 @@ export function SiteContentProvider({ children }) {
   }, []);
 
   async function fetchAllContent() {
-    try {
-      const [homeRes, aboutRes, projectsRes, contactRes, navbarRes] = await Promise.all([
-        supabase.from('home_content').select('*').single(),
-        supabase.from('about_content').select('*').single(),
-        supabase.from('projects_content').select('*').single(),
-        supabase.from('contact_content').select('*').single(),
-        supabase.from('navbar_content').select('*').single()
-      ]);
+    const [home, about, projects, contact, navbar, seoSettings] = await Promise.all([
+      fetchDoc('home_content', defaultContent.home),
+      fetchDoc('about_content', defaultContent.about),
+      fetchDoc('projects_content', defaultContent.projects),
+      fetchDoc('contact_content', defaultContent.contact),
+      fetchDoc('navbar_content', defaultContent.navbar),
+      fetchDoc('seo_settings', defaultContent.seoSettings),
+    ]);
 
-      const seoRes = await supabase.from('seo_settings').select('*').single();
-
-      setContent({
-        home: homeRes.data || defaultContent.home,
-        about: aboutRes.data || defaultContent.about,
-        projects: projectsRes.data || defaultContent.projects,
-        contact: contactRes.data || defaultContent.contact,
-        navbar: navbarRes.data || defaultContent.navbar,
-        seoSettings: seoRes.data || defaultContent.seoSettings
-      });
-    } catch (error) {
-      console.log('Using default content:', error.message);
-    } finally {
-      setLoading(false);
-    }
+    setContent({ home, about, projects, contact, navbar, seoSettings });
+    setLoading(false);
   }
 
   return (

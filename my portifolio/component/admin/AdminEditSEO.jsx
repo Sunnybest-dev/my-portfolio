@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '../../src/supabaseClient';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { db } from '../../src/lib/firebase';
 
 export default function AdminEditSEO() {
   const [seoSettings, setSeoSettings] = useState({
@@ -24,19 +25,8 @@ export default function AdminEditSEO() {
 
   const fetchSEOSettings = async () => {
     try {
-      const { data, error } = await supabase
-        .from('seo_settings')
-        .select('*')
-        .single();
-      
-      if (error) {
-        if (error.code === '42P01') {
-          setMessage({ type: 'error', text: 'Table not found. Run add-seo-settings.sql in Supabase first.' });
-        }
-        console.log('SEO table not found, using defaults');
-      } else if (data) {
-        setSeoSettings(data);
-      }
+      const snap = await getDoc(doc(db, 'seo_settings', 'main'));
+      if (snap.exists()) setSeoSettings(snap.data());
     } catch (err) {
       console.error('Error:', err);
     } finally {
@@ -47,26 +37,8 @@ export default function AdminEditSEO() {
   const handleSave = async (e) => {
     e.preventDefault();
     setMessage({ type: '', text: '' });
-
     try {
-      const { data: existing } = await supabase
-        .from('seo_settings')
-        .select('id')
-        .single();
-
-      let result;
-      if (existing) {
-        result = await supabase
-          .from('seo_settings')
-          .update(seoSettings)
-          .eq('id', existing.id);
-      } else {
-        result = await supabase
-          .from('seo_settings')
-          .insert([seoSettings]);
-      }
-
-      if (result.error) throw result.error;
+      await setDoc(doc(db, 'seo_settings', 'main'), seoSettings);
       setMessage({ type: 'success', text: 'SEO settings saved successfully!' });
     } catch (err) {
       setMessage({ type: 'error', text: err.message });

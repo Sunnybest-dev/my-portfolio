@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { useSiteContent } from '../src/context/SiteContentContext';
-import { supabase } from '../src/supabaseClient';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { db } from '../src/lib/firebase';
 import SEO from '../component/SEO';
 
 const staggerContainer = {
@@ -24,18 +25,12 @@ export default function Contact() {
     const f = e.target;
     
     try {
-      const { error } = await supabase
-        .from('contact_messages')
-        .insert([
-          { 
-            name: f.name.value, 
-            email: f.email.value, 
-            message: f.message.value 
-          }
-        ]);
-
-      if (error) throw error;
-      
+      await addDoc(collection(db, 'contact_messages'), {
+        name: f.name.value,
+        email: f.email.value,
+        message: f.message.value,
+        created_at: serverTimestamp(),
+      });
       alert('Message sent successfully! I\'ll get back to you soon.');
       f.reset();
     } catch (error) {

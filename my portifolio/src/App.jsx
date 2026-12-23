@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { supabase } from './supabaseClient';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { db } from './lib/firebase';
 import Navbar from "../component/Navbar";
 import Preloader from "../component/Preloader";
 import SEO from "../component/SEO";
@@ -34,15 +35,12 @@ function App() {
     if (!isAdmin && !isTest) {
       const trackVisit = async () => {
         try {
-          const { error } = await supabase.from('site_analytics').insert([{
+          await addDoc(collection(db, 'site_analytics'), {
             page_path: location.pathname,
             referrer: document.referrer || null,
-            user_agent: navigator.userAgent
-          }]);
-          
-          if (error) {
-            console.error('Analytics tracking error:', error);
-          }
+            user_agent: navigator.userAgent,
+            visited_at: serverTimestamp(),
+          });
         } catch (err) {
           console.error('Failed to track visit:', err);
         }

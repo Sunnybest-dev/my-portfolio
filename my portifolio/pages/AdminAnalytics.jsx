@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../src/supabaseClient';
+import { collection, getDocs, orderBy, query, limit } from 'firebase/firestore';
+import { signOut, onAuthStateChanged } from 'firebase/auth';
+import { db, auth } from '../src/lib/firebase';
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 export default function AdminAnalytics() {
@@ -9,37 +11,30 @@ export default function AdminAnalytics() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    checkAuth();
+    const unsub = onAuthStateChanged(auth, (user) => {
+      if (!user) navigate('/admin/login');
+    });
     fetchAnalytics();
+    return () => unsub();
   }, []);
 
-  async function checkAuth() {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) navigate('/admin/login');
-  }
-
   async function fetchAnalytics() {
-    const { data } = await supabase
-      .from('site_analytics')
-      .select('*')
-      .order('visited_at', { ascending: false })
-      .limit(1000);
-
-    if (data) {
-      setAnalytics(data);
-      calculateStats(data);
-    }
+    const q = query(collection(db, 'site_analytics'), orderBy('visited_at', 'desc'), limit(1000));
+    const snap = await getDocs(q);
+    const data = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    setAnalytics(data);
+    calculateStats(data);
   }
 
   function calculateStats(data) {
     const today = new Date().toDateString();
-    const todayVisits = data.filter(v => new Date(v.visited_at).toDateString() === today).length;
-    
-    const pages = {};
-    data.forEach(v => {
-      pages[v.page_path] = (pages[v.page_path] || 0) + 1;
-    });
+    const todayVisits = data.filter(v => {
+      const date = v.visited_at?.toDate ? v.visited_at.toDate() : new Date(v.visited_at);
+      return date.toDateString() === today;
+    }).length;
 
+    const pages = {};
+    data.forEach(v => { pages[v.page_path] = (pages[v.page_path] || 0) + 1; });
     setStats({ total: data.length, today: todayVisits, pages });
   }
 
@@ -48,17 +43,13 @@ export default function AdminAnalytics() {
     for (let i = 6; i >= 0; i--) {
       const date = new Date();
       date.setDate(date.getDate() - i);
-      const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      last7Days[dateStr] = 0;
+      last7Days[date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })] = 0;
     }
-
     analytics.forEach(v => {
-      const date = new Date(v.visited_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      if (last7Days.hasOwnProperty(date)) {
-        last7Days[date]++;
-      }
+      const date = (v.visited_at?.toDate ? v.visited_at.toDate() : new Date(v.visited_at))
+        .toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      if (date in last7Days) last7Days[date]++;
     });
-
     return Object.entries(last7Days).map(([date, visits]) => ({ date, visits }));
   }
 
@@ -70,7 +61,7 @@ export default function AdminAnalytics() {
   }
 
   async function handleLogout() {
-    await supabase.auth.signOut();
+    await signOut(auth);
     navigate('/admin/login');
   }
 
@@ -92,7 +83,6 @@ export default function AdminAnalytics() {
       </nav>
 
       <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-        {/* Stats Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
           <div className="bg-zinc-900 rounded-xl p-4 sm:p-6">
             <div className="text-3xl sm:text-4xl font-bold text-yellow-500 mb-2">{stats.total}</div>
@@ -108,7 +98,6 @@ export default function AdminAnalytics() {
           </div>
         </div>
 
-        {/* Visits Chart */}
         <div className="bg-zinc-900 rounded-xl p-4 sm:p-6 mb-6 sm:mb-8">
           <h2 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6">Visits (Last 7 Days)</h2>
           <ResponsiveContainer width="100%" height={250}>
@@ -116,16 +105,12 @@ export default function AdminAnalytics() {
               <CartesianGrid strokeDasharray="3 3" stroke="#333" />
               <XAxis dataKey="date" stroke="#888" tick={{ fontSize: 12 }} />
               <YAxis stroke="#888" tick={{ fontSize: 12 }} />
-              <Tooltip 
-                contentStyle={{ backgroundColor: '#18181b', border: '1px solid #333' }}
-                labelStyle={{ color: '#fff' }}
-              />
+              <Tooltip contentStyle={{ backgroundColor: '#18181b', border: '1px solid #333' }} labelStyle={{ color: '#fff' }} />
               <Line type="monotone" dataKey="visits" stroke="#eab308" strokeWidth={2} />
             </LineChart>
           </ResponsiveContainer>
         </div>
 
-        {/* Top Pages */}
         <div className="bg-zinc-900 rounded-xl p-4 sm:p-6 mb-6 sm:mb-8">
           <h2 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6">Top Pages</h2>
           <ResponsiveContainer width="100%" height={250}>
@@ -133,16 +118,12 @@ export default function AdminAnalytics() {
               <CartesianGrid strokeDasharray="3 3" stroke="#333" />
               <XAxis dataKey="page" stroke="#888" tick={{ fontSize: 12 }} />
               <YAxis stroke="#888" tick={{ fontSize: 12 }} />
-              <Tooltip 
-                contentStyle={{ backgroundColor: '#18181b', border: '1px solid #333' }}
-                labelStyle={{ color: '#fff' }}
-              />
+              <Tooltip contentStyle={{ backgroundColor: '#18181b', border: '1px solid #333' }} labelStyle={{ color: '#fff' }} />
               <Bar dataKey="views" fill="#eab308" />
             </BarChart>
           </ResponsiveContainer>
         </div>
 
-        {/* Recent Visits */}
         <div className="bg-zinc-900 rounded-xl p-4 sm:p-6">
           <h2 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6">Recent Visits</h2>
           <div className="overflow-x-auto -mx-4 sm:mx-0">
@@ -159,7 +140,7 @@ export default function AdminAnalytics() {
                   <tr key={visit.id} className="border-b border-zinc-800 hover:bg-zinc-800">
                     <td className="py-3 px-4 text-sm">{visit.page_path}</td>
                     <td className="py-3 px-4 text-gray-400 text-xs sm:text-sm">
-                      {new Date(visit.visited_at).toLocaleString()}
+                      {(visit.visited_at?.toDate ? visit.visited_at.toDate() : new Date(visit.visited_at)).toLocaleString()}
                     </td>
                     <td className="py-3 px-4 text-gray-400 text-xs sm:text-sm truncate max-w-xs">
                       {visit.referrer || 'Direct'}

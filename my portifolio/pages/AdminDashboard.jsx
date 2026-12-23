@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../src/supabaseClient';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { signOut, onAuthStateChanged } from 'firebase/auth';
+import { db, auth } from '../src/lib/firebase';
 import AdminEditSEO from '../component/admin/AdminEditSEO';
 
 export default function AdminDashboard() {
@@ -11,57 +13,39 @@ export default function AdminDashboard() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    checkAuth();
+    const unsub = onAuthStateChanged(auth, (user) => {
+      if (!user) navigate('/admin/login');
+    });
     fetchContent();
+    return () => unsub();
   }, [activeTab]);
-
-  async function checkAuth() {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) navigate('/admin/login');
-  }
 
   async function fetchContent() {
     setLoading(true);
-    
-    // Skip fetching for SEO tab as it has its own component
-    if (activeTab === 'seo') {
-      setLoading(false);
-      return;
-    }
-    
+    if (activeTab === 'seo') { setLoading(false); return; }
     const tables = {
-      home: 'home_content',
-      about: 'about_content',
-      projects: 'projects_content',
-      contact: 'contact_content',
-      navbar: 'navbar_content',
-      resume: 'resume_content'
+      home: 'home_content', about: 'about_content', projects: 'projects_content',
+      contact: 'contact_content', navbar: 'navbar_content', resume: 'resume_content'
     };
-    
-    const { data } = await supabase.from(tables[activeTab]).select('*').single();
-    setContent(data || {});
+    const snap = await getDoc(doc(db, tables[activeTab], 'main'));
+    setContent(snap.exists() ? snap.data() : {});
     setLoading(false);
   }
 
   async function handleSave() {
     setSaving(true);
     const tables = {
-      home: 'home_content',
-      about: 'about_content',
-      projects: 'projects_content',
-      contact: 'contact_content',
-      navbar: 'navbar_content',
-      resume: 'resume_content'
+      home: 'home_content', about: 'about_content', projects: 'projects_content',
+      contact: 'contact_content', navbar: 'navbar_content', resume: 'resume_content'
     };
-    
-    await supabase.from(tables[activeTab]).update(content).eq('id', content.id);
+    await setDoc(doc(db, tables[activeTab], 'main'), content);
     setSaving(false);
     localStorage.setItem('content_updated', Date.now().toString());
     alert('Saved successfully!');
   }
 
   async function handleLogout() {
-    await supabase.auth.signOut();
+    await signOut(auth);
     navigate('/admin/login');
   }
 
@@ -585,60 +569,22 @@ export default function AdminDashboard() {
                   );
                 }
                 
-                // Handle image fields (profile_image_url, profile_image_hover_url, profile_image)
+                // Handle image fields
                 if (key.includes('image') || key.includes('photo')) {
                   return (
                     <div key={key} className="bg-zinc-900 rounded-xl p-6">
                       <label className="block text-sm text-gray-400 mb-2 capitalize">{key.replace(/_/g, ' ')}</label>
-                      
-                      {/* Current Image Preview */}
                       {value && (
-                        <div className="mb-4">
-                          <img src={value} alt="Preview" className="w-32 h-32 object-cover rounded-xl border-2 border-yellow-600" />
-                        </div>
+                        <img src={value} alt="Preview" className="w-32 h-32 object-cover rounded-xl border-2 border-yellow-600 mb-4" />
                       )}
-                      
-                      {/* URL Input */}
                       <input
                         type="text"
                         value={value || ''}
                         onChange={(e) => updateField(key, e.target.value)}
-                        placeholder="Enter image URL or upload file below"
-                        className="w-full p-4 bg-black rounded-xl border border-zinc-800 outline-none mb-3"
+                        placeholder="Paste image URL (e.g. https://i.imgur.com/...)"
+                        className="w-full p-4 bg-black rounded-xl border border-zinc-800 outline-none"
                       />
-                      
-                      {/* File Upload */}
-                      <div className="flex gap-2">
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={async (e) => {
-                            const file = e.target.files?.[0];
-                            if (!file) return;
-                            
-                            const fileExt = file.name.split('.').pop();
-                            const fileName = `${Math.random()}.${fileExt}`;
-                            const filePath = `${fileName}`;
-                            
-                            const { error: uploadError } = await supabase.storage
-                              .from('portfolio-images')
-                              .upload(filePath, file);
-                            
-                            if (uploadError) {
-                              alert('Upload failed: ' + uploadError.message);
-                              return;
-                            }
-                            
-                            const { data } = supabase.storage
-                              .from('portfolio-images')
-                              .getPublicUrl(filePath);
-                            
-                            updateField(key, data.publicUrl);
-                          }}
-                          className="flex-1 p-3 bg-black rounded-xl border border-zinc-800 outline-none text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-yellow-600 file:text-white hover:file:bg-yellow-700"
-                        />
-                      </div>
-                      <p className="text-xs text-gray-500 mt-2">Upload an image or paste a URL above</p>
+                      <p className="text-xs text-gray-500 mt-2">Use a hosted image URL (Imgur, Cloudinary, etc.)</p>
                     </div>
                   );
                 }

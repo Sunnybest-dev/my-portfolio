@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../src/supabaseClient';
+import { collection, getDocs, deleteDoc, doc, orderBy, query } from 'firebase/firestore';
+import { signOut, onAuthStateChanged } from 'firebase/auth';
+import { db, auth } from '../src/lib/firebase';
 
 export default function AdminMessages() {
   const [messages, setMessages] = useState([]);
@@ -8,32 +10,28 @@ export default function AdminMessages() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    checkAuth();
+    const unsub = onAuthStateChanged(auth, (user) => {
+      if (!user) navigate('/admin/login');
+    });
     fetchMessages();
+    return () => unsub();
   }, []);
 
-  async function checkAuth() {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) navigate('/admin/login');
-  }
-
   async function fetchMessages() {
-    const { data } = await supabase
-      .from('contact_messages')
-      .select('*')
-      .order('created_at', { ascending: false });
-    setMessages(data || []);
+    const q = query(collection(db, 'contact_messages'), orderBy('created_at', 'desc'));
+    const snap = await getDocs(q);
+    setMessages(snap.docs.map(d => ({ id: d.id, ...d.data() })));
     setLoading(false);
   }
 
   async function deleteMessage(id) {
     if (!confirm('Delete this message?')) return;
-    await supabase.from('contact_messages').delete().eq('id', id);
+    await deleteDoc(doc(db, 'contact_messages', id));
     fetchMessages();
   }
 
   async function handleLogout() {
-    await supabase.auth.signOut();
+    await signOut(auth);
     navigate('/admin/login');
   }
 
@@ -78,10 +76,10 @@ export default function AdminMessages() {
                   </div>
                   <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center w-full sm:w-auto">
                     <span className="text-xs sm:text-sm text-gray-400">
-                      {new Date(msg.created_at).toLocaleString()}
+                      {msg.created_at?.toDate ? msg.created_at.toDate().toLocaleString() : new Date(msg.created_at).toLocaleString()}
                     </span>
-                    <button 
-                      onClick={() => deleteMessage(msg.id)} 
+                    <button
+                      onClick={() => deleteMessage(msg.id)}
                       className="px-4 py-2 bg-red-600 rounded-lg hover:bg-red-700 text-sm w-full sm:w-auto"
                     >
                       Delete
