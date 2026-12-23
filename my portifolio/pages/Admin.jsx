@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase, hasSupabase } from '../src/lib/supabase';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { auth } from '../src/lib/firebase';
 import { useSiteContent } from '../src/context/SiteContentContext';
 import AdminEditSite from '../component/admin/AdminEditSite';
 import AdminEditHome from '../component/admin/AdminEditHome';
@@ -25,18 +26,11 @@ export default function Admin() {
   const content = useSiteContent();
 
   useEffect(() => {
-    if (!hasSupabase()) {
+    const unsub = onAuthStateChanged(auth, (user) => {
       setAuthChecked(true);
-      return;
-    }
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setAuthChecked(true);
-      if (!session) navigate('/admin/login', { replace: true });
+      if (!user) navigate('/admin/login', { replace: true });
     });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
-      if (!session) navigate('/admin/login', { replace: true });
-    });
-    return () => subscription?.unsubscribe();
+    return () => unsub();
   }, [navigate]);
 
   if (!authChecked) {
@@ -65,7 +59,7 @@ export default function Admin() {
         <a href="/" className="mt-auto text-gray-400 hover:text-white text-sm">← View site</a>
         {hasSupabase() && (
           <button
-            onClick={() => supabase.auth.signOut().then(() => navigate('/admin/login'))}
+            onClick={() => signOut(auth).then(() => navigate('/admin/login'))}
             className="mt-2 text-gray-400 hover:text-white text-sm"
           >
             Sign out

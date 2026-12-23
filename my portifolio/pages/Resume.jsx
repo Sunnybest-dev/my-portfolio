@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { supabase } from '../src/supabaseClient';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '../src/lib/firebase';
 import SEO from '../component/SEO';
 
 export default function Resume() {
@@ -14,8 +15,8 @@ export default function Resume() {
 
 
   async function fetchResume() {
-    const { data } = await supabase.from('resume_content').select('*').single();
-    if (data) setResume(data);
+    const snap = await getDoc(doc(db, 'resume_content', 'main'));
+    if (snap.exists()) setResume(snap.data());
   }
 
   async function generatePDF() {

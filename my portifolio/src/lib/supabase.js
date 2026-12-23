@@ -1,2 +1,3 @@
-// Migrated to Firebase — re-export for any remaining references
+// Migrated to Firebase
 export { db, auth } from './firebase';
+export const hasSupabase = () => true;
