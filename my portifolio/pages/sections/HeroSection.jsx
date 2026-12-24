@@ -184,7 +184,7 @@ export default function HeroSection() {
 
       {/* Tech ticker — fixed at bottom of section */}
       {techStack.length > 0 && (
-        <div className="relative z-10 overflow-hidden border-t pt-4 border-zinc-900/80 pb-4 mt-auto">
+        <div className="relative z-10 overflow-hidden border-t pt-4 -mt-8 border-zinc-900/80 pb-4 sm:mt-auto">
           <motion.div
             className="flex gap-8 whitespace-nowrap w-max"
             initial={{ x: '100%' }}

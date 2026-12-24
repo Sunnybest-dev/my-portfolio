@@ -1,13 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-
-const TESTIMONIALS = [
-  { name: 'Alex Morgan', role: 'CEO, TechVentures', avatar: 'AM', text: 'Exceptional work ethic and technical skill. Delivered our platform ahead of schedule with zero bugs. Highly recommend.', rating: 5 },
-  { name: 'Sarah Chen', role: 'Product Manager, StartupX', avatar: 'SC', text: 'The UI/UX work was stunning. Our conversion rate jumped 40% after the redesign. A true professional.', rating: 5 },
-  { name: 'David Okafor', role: 'CTO, FinTech Co.', avatar: 'DO', text: 'Deep technical knowledge across the full stack. Solved complex architecture problems elegantly and efficiently.', rating: 5 },
-  { name: 'Priya Sharma', role: 'Founder, EduApp', avatar: 'PS', text: 'Transformed our vision into a beautiful, fast product. Communication was excellent throughout the project.', rating: 5 },
-  { name: 'James Wilson', role: 'Director, AgencyPro', avatar: 'JW', text: 'We have worked with many developers — this is the best experience we have had. Will definitely work together again.', rating: 5 },
-];
+import { useSiteContent } from '../../src/context/SiteContentContext';
 
 function Stars({ count = 5 }) {
   return (
@@ -22,7 +15,16 @@ function Stars({ count = 5 }) {
 }
 
 export default function TestimonialsSection() {
+  const { testimonials, loading } = useSiteContent();
   const [active, setActive] = useState(0);
+
+  if (loading) return null;
+
+  const items = Array.isArray(testimonials?.items) ? testimonials.items : [];
+  if (items.length === 0) return null;
+
+  const current = items[active] || items[0];
+  const initials = current.name ? current.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : '??';
 
   return (
     <div className="relative py-28 sm:py-36 overflow-hidden">
@@ -52,17 +54,21 @@ export default function TestimonialsSection() {
               className="relative p-8 sm:p-12 rounded-3xl border border-zinc-800/60 bg-zinc-900/40 backdrop-blur-sm text-center">
               <div className="absolute inset-0 bg-gradient-to-br from-violet-600/5 to-indigo-600/5 rounded-3xl" />
               <div className="relative z-10">
-                <Stars count={TESTIMONIALS[active].rating} />
+                <Stars count={current.rating || 5} />
                 <p className="text-zinc-200 text-base sm:text-xl leading-relaxed mb-8 font-body italic">
-                  "{TESTIMONIALS[active].text}"
+                  "{current.text}"
                 </p>
                 <div className="flex items-center justify-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-500 to-indigo-500 flex items-center justify-center text-xs font-bold">
-                    {TESTIMONIALS[active].avatar}
-                  </div>
+                  {current.avatar_url ? (
+                    <img src={current.avatar_url} alt={current.name} className="w-10 h-10 rounded-full object-cover" />
+                  ) : (
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-500 to-indigo-500 flex items-center justify-center text-xs font-bold">
+                      {initials}
+                    </div>
+                  )}
                   <div className="text-left">
-                    <p className="font-semibold text-sm">{TESTIMONIALS[active].name}</p>
-                    <p className="text-zinc-500 text-xs">{TESTIMONIALS[active].role}</p>
+                    <p className="font-semibold text-sm">{current.name}</p>
+                    <p className="text-zinc-500 text-xs">{current.role}</p>
                   </div>
                 </div>
               </div>
@@ -70,36 +76,45 @@ export default function TestimonialsSection() {
           </AnimatePresence>
         </div>
 
-        {/* Dots + mini cards */}
+        {/* Dots */}
         <div className="flex justify-center gap-2 mb-10">
-          {TESTIMONIALS.map((_, i) => (
+          {items.map((_, i) => (
             <button key={i} onClick={() => setActive(i)}
               className={`rounded-full transition-all duration-300 ${i === active ? 'w-6 h-2 bg-violet-500' : 'w-2 h-2 bg-zinc-700 hover:bg-zinc-500'}`} />
           ))}
         </div>
 
-        {/* Scrolling marquee row */}
-        <div className="overflow-hidden">
-          <motion.div className="flex gap-4 w-max"
-            animate={{ x: ['0%', '-50%'] }} transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}>
-            {[...TESTIMONIALS, ...TESTIMONIALS].map((t, i) => (
-              <div key={i} className="w-72 flex-shrink-0 p-5 rounded-2xl border border-zinc-800/50 bg-zinc-900/30 cursor-pointer"
-                onClick={() => setActive(i % TESTIMONIALS.length)}>
-                <Stars count={t.rating} />
-                <p className="text-zinc-400 text-xs leading-relaxed line-clamp-3 mb-4 italic">"{t.text}"</p>
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-full bg-gradient-to-br from-violet-500 to-indigo-500 flex items-center justify-center text-[10px] font-bold flex-shrink-0">
-                    {t.avatar}
+        {/* Scrolling marquee */}
+        {items.length > 1 && (
+          <div className="overflow-hidden">
+            <motion.div className="flex gap-4 w-max"
+              animate={{ x: ['0%', '-50%'] }} transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}>
+              {[...items, ...items].map((t, i) => {
+                const ini = t.name ? t.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : '??';
+                return (
+                  <div key={i} className="w-72 flex-shrink-0 p-5 rounded-2xl border border-zinc-800/50 bg-zinc-900/30 cursor-pointer"
+                    onClick={() => setActive(i % items.length)}>
+                    <Stars count={t.rating || 5} />
+                    <p className="text-zinc-400 text-xs leading-relaxed line-clamp-3 mb-4 italic">"{t.text}"</p>
+                    <div className="flex items-center gap-2">
+                      {t.avatar_url ? (
+                        <img src={t.avatar_url} alt={t.name} className="w-7 h-7 rounded-full object-cover flex-shrink-0" />
+                      ) : (
+                        <div className="w-7 h-7 rounded-full bg-gradient-to-br from-violet-500 to-indigo-500 flex items-center justify-center text-[10px] font-bold flex-shrink-0">
+                          {ini}
+                        </div>
+                      )}
+                      <div>
+                        <p className="text-xs font-semibold">{t.name}</p>
+                        <p className="text-zinc-600 text-[10px]">{t.role}</p>
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-xs font-semibold">{t.name}</p>
-                    <p className="text-zinc-600 text-[10px]">{t.role}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </motion.div>
-        </div>
+                );
+              })}
+            </motion.div>
+          </div>
+        )}
       </div>
     </div>
   );

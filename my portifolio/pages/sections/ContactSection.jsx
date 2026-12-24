@@ -176,15 +176,17 @@ export default function ContactSection() {
               </motion.div>
             )}
 
-            <motion.div variants={fadeUp} className="p-4 sm:p-5 rounded-2xl border border-emerald-500/15 bg-emerald-500/5">
-              <div className="flex items-center gap-2.5 mb-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
-                <span className="text-sm font-semibold text-emerald-400">Available for new projects</span>
-              </div>
-              <p className="text-zinc-500 text-xs sm:text-sm leading-relaxed">
-                Currently accepting freelance and full-time opportunities. Response time: within 24 hours.
-              </p>
-            </motion.div>
+            {(contact.availability_title || contact.availability_text) && (
+              <motion.div variants={fadeUp} className="p-4 sm:p-5 rounded-2xl border border-emerald-500/15 bg-emerald-500/5">
+                <div className="flex items-center gap-2.5 mb-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
+                  <span className="text-sm font-semibold text-emerald-400">{contact.availability_title || 'Available for new projects'}</span>
+                </div>
+                <p className="text-zinc-500 text-xs sm:text-sm leading-relaxed">
+                  {contact.availability_text}
+                </p>
+              </motion.div>
+            )}
           </motion.div>
         </motion.div>
       </div>

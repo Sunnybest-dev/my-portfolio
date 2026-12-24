@@ -37,9 +37,10 @@ function MeshBackground() {
 }
 
 function Footer() {
-  const { contact, navbar } = useSiteContent();
+  const { contact, navbar, home } = useSiteContent();
   const socialLinks = Array.isArray(contact?.social_links) ? contact.social_links : [];
   const year = new Date().getFullYear();
+  const credit = home?.footer_credit;
   return (
     <footer className="relative z-10 border-t border-zinc-900 bg-[#050505]">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-14 py-8 flex flex-col sm:flex-row items-center justify-between gap-5">
@@ -65,7 +66,7 @@ function Footer() {
           </div>
         )}
 
-        <span className="text-zinc-700 text-xs font-body">Designed & Built by Smart</span>
+        {credit && <span className="text-zinc-700 text-xs font-body">{credit}</span>}
       </div>
     </footer>
   );

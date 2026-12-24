@@ -18,6 +18,7 @@ export default function AdminEditHome() {
     profile_alt: home.profile_alt ?? '',
     profile_badge_texts: Array.isArray(home.profile_badge_texts) ? home.profile_badge_texts : (home.profile_badge_text ? [home.profile_badge_text] : ['Full Stack Dev']),
     about_text: home.about_text ?? '',
+    footer_credit: home.footer_credit ?? '',
     tech_stack: Array.isArray(home.tech_stack) ? home.tech_stack : [],
     stats: Array.isArray(home.stats) ? home.stats : [],
   });
@@ -55,6 +56,7 @@ export default function AdminEditHome() {
       about_text: form.about_text,
       tech_stack: form.tech_stack.filter(Boolean),
       stats: form.stats,
+      footer_credit: form.footer_credit,
     });
     setMessage(err ? { type: 'error', text: err.message } : { type: 'success', text: 'Saved.' });
   };
@@ -136,6 +138,10 @@ export default function AdminEditHome() {
           <div>
             <label className="block text-xs text-gray-400 mb-1">About text</label>
             <textarea value={form.about_text} onChange={(e) => set('about_text', e.target.value)} rows={3} className={inputCls} />
+          </div>
+          <div>
+            <label className="block text-xs text-gray-400 mb-1">Footer credit (e.g. Designed & Built by You)</label>
+            <input value={form.footer_credit} onChange={(e) => set('footer_credit', e.target.value)} placeholder="Leave empty to hide" className={inputCls} />
           </div>
         </div>
 

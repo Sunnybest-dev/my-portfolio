@@ -2,17 +2,15 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useSiteContent } from '../src/context/SiteContentContext';
 import { useState, useEffect } from 'react';
 
-const NAV_ITEMS = [
-  { label: 'Home', id: 'home' },
-  { label: 'About', id: 'about' },
-  { label: 'Projects', id: 'projects' },
-  { label: 'Gallery', id: 'gallery' },
-  { label: 'Contact', id: 'contact' },
-];
-
 function scrollTo(id) {
   const el = document.getElementById(id);
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function pathToId(path) {
+  // '/' → 'home', '/about' → 'about', '/#gallery' → 'gallery'
+  if (!path || path === '/') return 'home';
+  return path.replace(/^\/+#?/, '').replace(/\/.*/, '') || 'home';
 }
 
 export default function Navbar() {
@@ -21,17 +19,22 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState('home');
 
+  const navLinks = Array.isArray(navbar?.nav_links) && navbar.nav_links.length > 0
+    ? navbar.nav_links.map(l => ({ label: l.label, id: pathToId(l.path) }))
+    : [];
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Active section detection
+  // Active section detection — re-runs when navLinks change
   useEffect(() => {
+    if (navLinks.length === 0) return;
     const visible = new Map();
     const observers = [];
-    NAV_ITEMS.forEach(({ id }) => {
+    navLinks.forEach(({ id }) => {
       const el = document.getElementById(id);
       if (!el) return;
       const obs = new IntersectionObserver(
@@ -52,12 +55,14 @@ export default function Navbar() {
       observers.push(obs);
     });
     return () => observers.forEach((o) => o.disconnect());
-  }, []);
+  }, [navLinks.length]);
 
   function handleNav(id) {
     setIsOpen(false);
     setTimeout(() => scrollTo(id), isOpen ? 350 : 0);
   }
+
+  if (loading) return null;
 
   return (
     <>
@@ -77,13 +82,13 @@ export default function Navbar() {
               whileHover={{ scale: 1.04 }}
               transition={{ type: 'spring', stiffness: 400, damping: 25 }}
             >
-              {(!loading && navbar?.logo_text) || 'ES'}
+              {navbar?.logo_text}
             </motion.span>
           </button>
 
           {/* Desktop */}
           <div className="hidden md:flex items-center gap-0.5">
-            {NAV_ITEMS.map(({ id, label }) => {
+            {navLinks.map(({ id, label }) => {
               const isActive = active === id;
               return (
                 <button key={id} onClick={() => handleNav(id)}>
@@ -132,7 +137,7 @@ export default function Navbar() {
             exit={{ opacity: 0, clipPath: 'circle(0% at calc(100% - 2.5rem) 2.5rem)' }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           >
-            {NAV_ITEMS.map(({ id, label }, i) => (
+            {navLinks.map(({ id, label }, i) => (
               <motion.button
                 key={id}
                 onClick={() => handleNav(id)}

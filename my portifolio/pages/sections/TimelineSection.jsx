@@ -1,17 +1,9 @@
 import { motion } from 'framer-motion';
 import { useSiteContent } from '../../src/context/SiteContentContext';
 
-const FALLBACK_TIMELINE = [
-  { year: '2024', role: 'Senior Full Stack Developer', company: 'Freelance', description: 'Building scalable web applications for global clients using React, Node.js, and cloud infrastructure.', type: 'work' },
-  { year: '2022', role: 'Full Stack Developer', company: 'Tech Startup', description: 'Led frontend architecture, reduced load time by 60%, shipped 3 major product features.', type: 'work' },
-  { year: '2021', role: 'UI/UX Designer & Developer', company: 'Agency', description: 'Designed and developed 20+ client websites with a focus on conversion and accessibility.', type: 'work' },
-  { year: '2020', role: 'B.Sc. Computer Science', company: 'University', description: 'Graduated with honors. Specialized in software engineering and human-computer interaction.', type: 'education' },
-];
-
 export default function TimelineSection() {
   const { about, loading } = useSiteContent();
-  const timeline = Array.isArray(about?.work_history) && about.work_history.length > 0
-    ? about.work_history : FALLBACK_TIMELINE;
+  const timeline = Array.isArray(about?.work_history) ? about.work_history : [];
 
   if (loading) return null;
 
@@ -31,7 +23,10 @@ export default function TimelineSection() {
           </motion.h2>
         </div>
 
-        <div className="relative">
+        {timeline.length === 0 ? (
+          <p className="text-center text-zinc-700 py-16 text-sm">No timeline entries added yet.</p>
+        ) : (
+          <div className="relative">
           {/* Animated line */}
           <div className="absolute left-4 sm:left-1/2 top-0 bottom-0 w-px bg-zinc-800 -translate-x-1/2">
             <div className="w-full h-full bg-gradient-to-b from-violet-500/40 to-transparent" />
@@ -72,7 +67,7 @@ export default function TimelineSection() {
               </motion.div>
             ))}
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

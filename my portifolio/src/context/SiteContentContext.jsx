@@ -6,41 +6,26 @@ const SiteContentContext = createContext();
 
 export const defaultContent = {
   home: {
-    hero_title: 'ESTHER SUNDAY',
-    hero_subtitle: 'Full Stack Developer | UI/UX Designer | Creative Thinker',
-    cta_primary_text: 'View My Work', cta_primary_href: '/projects',
-    cta_secondary_text: 'Get In Touch', cta_secondary_href: '/contact',
-    profile_image_url: '/profile.jpg', profile_image_hover_url: '/profile2.jpg',
-    profile_alt: 'Esther Sunday',
-    about_text: "I'm a passionate Full Stack Developer specializing in creating beautiful, functional, and user-centered digital experiences.",
-    tech_stack: ['React', 'Node.js', 'TypeScript', 'Tailwind CSS', 'MongoDB', 'AWS'],
-    stats: [
-      { value: '50+', label: 'Projects Completed' },
-      { value: '5+', label: 'Years Experience' },
-      { value: '30+', label: 'Happy Clients' },
-    ],
+    hero_title: '', hero_subtitle: '',
+    cta_primary_text: '', cta_primary_href: '',
+    cta_secondary_text: '', cta_secondary_href: '',
+    profile_image_url: '/profile.jpg', profile_image_hover_url: '',
+    profile_alt: '',
+    about_text: '',
+    tech_stack: [],
+    stats: [],
   },
   about: {
     subtitle: 'Get To Know Me', title: 'About Me',
-    experience_value: '5+', experience_label: 'Years Of Experience',
-    experience_items: ['Full Stack Development', 'UI/UX Design', 'Cloud Architecture'],
-    main_heading: 'Building Digital Solutions That Matter',
-    main_description: "I'm a dedicated developer with a passion for creating seamless digital experiences.",
-    service_cards: [
-      { emoji: '💻', title: 'Development', description: 'Full-stack web applications' },
-      { emoji: '🎨', title: 'Design', description: 'Beautiful UI/UX interfaces' },
-      { emoji: '☁️', title: 'Cloud', description: 'Scalable cloud solutions' },
-      { emoji: '🚀', title: 'Performance', description: 'Optimized applications' },
-    ],
-    skills_heading: 'Technical Skills',
-    skills_sections: [
-      { title: 'Frontend', color: 'text-violet-400', skills: ['React & Next.js', 'TypeScript', 'Tailwind CSS'] },
-      { title: 'Backend', color: 'text-violet-400', skills: ['Node.js & Express', 'Python & Django', 'RESTful APIs'] },
-      { title: 'Database & Cloud', color: 'text-violet-400', skills: ['MongoDB & PostgreSQL', 'AWS & Azure', 'Docker'] },
-    ],
+    experience_value: '', experience_label: '',
+    experience_items: [],
+    main_heading: '', main_description: '',
+    service_cards: [],
+    skills_heading: '',
+    skills_sections: [],
     connect_heading: "Let's Connect",
-    social_platforms: ['GitHub', 'LinkedIn', 'Twitter'],
-    github_username: 'yourusername',
+    social_platforms: [],
+    github_username: '',
   },
   projects: {
     subtitle: 'My Work', title: 'Featured Projects',
@@ -52,19 +37,11 @@ export const defaultContent = {
   },
   contact: {
     subtitle: 'Get In Touch', title: "Let's Work Together",
-    intro_text: 'Have a project in mind or just want to chat? Drop me a message.',
+    intro_text: '',
     form_heading: 'Send a Message', submit_button_text: 'Send Message',
     follow_heading: 'Follow Me',
-    contact_cards: [
-      { emoji: '📧', title: 'Email', value: 'esther.sunday@example.com' },
-      { emoji: '📱', title: 'Phone', value: '+234 (0) 123 456 7890' },
-      { emoji: '📍', title: 'Location', value: 'Lagos, Nigeria' },
-    ],
-    social_links: [
-      { label: 'GitHub', url: '#' },
-      { label: 'LinkedIn', url: '#' },
-      { label: 'Twitter', url: '#' },
-    ],
+    contact_cards: [],
+    social_links: [],
   },
   navbar: {
     logo_text: 'ES',
@@ -120,17 +97,18 @@ export function SiteContentProvider({ children }) {
   }, []);
 
   async function fetchAll() {
-    const [home, about, projects, contact, navbar, seoSettings, projectsSnap] = await Promise.all([
+    const [home, about, projects, contact, navbar, seoSettings, testimonials, projectsSnap] = await Promise.all([
       fetchDoc('home_content', defaultContent.home),
       fetchDoc('about_content', defaultContent.about),
       fetchDoc('projects_content', defaultContent.projects),
       fetchDoc('contact_content', defaultContent.contact),
       fetchDoc('navbar_content', defaultContent.navbar),
       fetchDoc('seo_settings', defaultContent.seoSettings),
+      fetchDoc('testimonials_content', { items: [] }),
       getDocs(collection(db, 'projects')).catch(() => ({ docs: [] })),
     ]);
     const projectsList = projectsSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    setContent({ home, about, projects, contact, navbar, seoSettings, projectsList });
+    setContent({ home, about, projects, contact, navbar, seoSettings, testimonials, projectsList });
     setLoading(false);
   }
 
