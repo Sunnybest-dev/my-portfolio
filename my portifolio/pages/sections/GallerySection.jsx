@@ -3,14 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../src/lib/firebase';
 
-const FALLBACK = [
-  { title: 'Brand Identity', category: 'Design', image_url: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=600&q=80', description: 'Complete brand identity system including logo, typography, and color palette for a tech startup.' },
-  { title: 'Dashboard UI', category: 'Web', image_url: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&q=80', description: 'Analytics dashboard with real-time data visualization, dark mode, and responsive layout.' },
-  { title: 'Mobile App', category: 'Mobile', image_url: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=600&q=80', description: 'Cross-platform fitness tracking app with custom animations and offline support.' },
-  { title: 'E-Commerce', category: 'Web', image_url: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=600&q=80', description: 'Full-featured online store with cart, payments, and inventory management.' },
-  { title: 'Motion Design', category: 'Design', image_url: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80', description: 'Animated brand assets and micro-interactions for a SaaS product launch.' },
-  { title: 'API Platform', category: 'Backend', image_url: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=600&q=80', description: 'RESTful API platform serving 1M+ requests/day with 99.9% uptime and auto-scaling.' },
-];
+const FALLBACK = [];
 
 function getScreenshot(url) {
   if (!url) return null;
@@ -151,13 +144,12 @@ function PackLightbox({ item, onClose }) {
 
       {/* Header */}
       <motion.div className="flex items-center justify-between px-6 py-5 border-b border-white/5 flex-shrink-0"
-        initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1 }}
-        onClick={(e) => e.stopPropagation()}>
-        <div>
+        initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1 }}>
+        <div onClick={(e) => e.stopPropagation()}>
           <h2 className="font-display text-xl font-bold text-white">{item.title}</h2>
           <p className="text-zinc-500 text-xs mt-0.5">{item.images.length} images · {item.category}</p>
         </div>
-        <button onClick={onClose}
+        <button onClick={(e) => { e.stopPropagation(); onClose(); }}
           className="w-9 h-9 rounded-full bg-zinc-800 hover:bg-red-600 flex items-center justify-center text-white transition-colors text-lg">
           ×
         </button>
@@ -173,7 +165,7 @@ function PackLightbox({ item, onClose }) {
       )}
 
       {/* Grid */}
-      <div className="flex-1 overflow-y-auto px-6 py-6" onClick={(e) => e.stopPropagation()}>
+      <div className="flex-1 overflow-y-auto px-6 py-6">
         <motion.div className="columns-2 sm:columns-3 lg:columns-4 gap-3 space-y-3"
           initial="hidden" animate="show"
           variants={{ show: { transition: { staggerChildren: 0.05 } } }}>
@@ -182,7 +174,7 @@ function PackLightbox({ item, onClose }) {
               className="break-inside-avoid relative group cursor-zoom-in rounded-xl overflow-hidden"
               variants={{ hidden: { opacity: 0, scale: 0.9 }, show: { opacity: 1, scale: 1 } }}
               transition={{ duration: 0.35 }}
-              onClick={() => setZoomed(src)}>
+              onClick={(e) => { e.stopPropagation(); setZoomed(src); }}>
               <img src={src} alt={`${item.title} ${i + 1}`}
                 className="w-full object-cover rounded-xl transition-transform duration-500 group-hover:scale-105"
                 onError={(e) => e.target.style.display = 'none'} />
@@ -208,8 +200,9 @@ function PackLightbox({ item, onClose }) {
               className="max-w-full max-h-full object-contain rounded-2xl shadow-2xl"
               initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.85, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 28 }} />
-            <button onClick={() => setZoomed(null)}
+              transition={{ type: 'spring', stiffness: 300, damping: 28 }}
+              onClick={(e) => e.stopPropagation()} />
+            <button onClick={(e) => { e.stopPropagation(); setZoomed(null); }}
               className="absolute top-5 right-5 w-9 h-9 rounded-full bg-zinc-800 hover:bg-red-600 flex items-center justify-center text-white transition-colors text-lg">
               ×
             </button>
@@ -277,8 +270,9 @@ export default function GallerySection() {
     }).catch(() => setData({}));
   }, []);
 
-  const items = data && Array.isArray(data.gallery_items) && data.gallery_items.length > 0
-    ? data.gallery_items : FALLBACK;
+  if (data === null) return null;
+
+  const items = Array.isArray(data.gallery_items) ? data.gallery_items : [];
   const categories = ['All', ...new Set(items.map((i) => i.category).filter(Boolean))];
   const filtered = filter === 'All' ? items : items.filter((i) => i.category === filter);
 
@@ -316,20 +310,24 @@ export default function GallerySection() {
         )}
 
         {/* Grid */}
-        <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
-          layout transition={{ duration: 0.4 }}>
-          <AnimatePresence>
-            {filtered.map((item, i) => (
-              <motion.div key={item.title + i} layout
-                initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.4, delay: i * 0.05 }}>
-                {isPack(item)
-                  ? <PackCard item={item} onClick={setSelected} />
-                  : <FlipCard item={item} onClick={setSelected} />}
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
+        {items.length === 0 ? (
+          <p className="text-center text-zinc-700 py-16 text-sm">No gallery items added yet.</p>
+        ) : (
+          <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
+            layout transition={{ duration: 0.4 }}>
+            <AnimatePresence>
+              {filtered.map((item, i) => (
+                <motion.div key={item.title + i} layout
+                  initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.4, delay: i * 0.05 }}>
+                  {isPack(item)
+                    ? <PackCard item={item} onClick={setSelected} />
+                    : <FlipCard item={item} onClick={setSelected} />}
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </motion.div>
+        )}
       </div>
 
       {/* Lightbox */}
