@@ -68,7 +68,10 @@ export default function ProjectsSection() {
                   <motion.div variants={fadeUp}
                     className="group relative bg-zinc-900/50 rounded-2xl overflow-hidden border border-zinc-800/60 hover:border-indigo-500/30 transition-all duration-300 h-full flex flex-col">
                     <div className={`relative h-40 sm:h-44 overflow-hidden bg-gradient-to-br ${project.color || 'from-zinc-800 to-zinc-900'} flex-shrink-0`}>
-                      {screenshot ? (
+                      {project.video_url ? (
+                        <video src={project.video_url} muted autoPlay loop playsInline
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                      ) : screenshot ? (
                         <img src={screenshot} alt={project.title}
                           className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
                           onError={(e) => { e.target.style.display = 'none'; }} />
@@ -96,7 +99,7 @@ export default function ProjectsSection() {
                           className="flex items-center justify-center gap-2 w-full py-2.5 rounded-full border border-indigo-500/30 text-xs font-semibold text-indigo-400 font-body mt-auto"
                           whileHover={{ backgroundColor: 'rgb(99 102 241)', color: '#fff', borderColor: 'rgb(99 102 241)' }}
                           transition={{ duration: 0.2 }}>
-                          View Live Site
+                          {project.video_url ? 'View Project' : 'View Live Site'}
                           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                           </svg>
