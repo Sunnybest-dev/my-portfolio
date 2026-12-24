@@ -7,6 +7,7 @@ import AdminEditSEO from '../component/admin/AdminEditSEO';
 import AdminFieldRenderer from '../component/admin/AdminFieldRenderer';
 import AdminEditX from '../component/admin/AdminEditX';
 import AdminEditProjects from '../component/admin/AdminEditProjects';
+import AdminEditAbout from '../component/admin/AdminEditAbout';
 
 const DEFAULTS = {
   home: {
@@ -222,6 +223,8 @@ export default function AdminDashboard() {
             <AdminEditX />
           ) : activeTab === 'projects' ? (
             <AdminEditProjects />
+          ) : activeTab === 'about' ? (
+            <AdminEditAbout />
           ) : (
             <div className="max-w-4xl">
               <h2 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8 capitalize">{activeTab} Content</h2>

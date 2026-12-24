@@ -1,123 +1,152 @@
 import { useState } from 'react';
 import { useSiteContent } from '../../src/context/SiteContentContext';
 
+const EMPTY_ITEM = { year: '', role: '', company: '', description: '', type: 'work' };
+
 export default function AdminEditAbout() {
   const { about, updateAbout } = useSiteContent();
   const [form, setForm] = useState({
     subtitle: about.subtitle ?? '',
     title: about.title ?? '',
-    experience_number: about.experience_number ?? '',
+    experience_value: about.experience_value ?? '',
     experience_label: about.experience_label ?? '',
-    bullet1: about.bullet1 ?? '',
-    bullet2: about.bullet2 ?? '',
-    bullet3: about.bullet3 ?? '',
-    section_heading: about.section_heading ?? '',
-    paragraph1: about.paragraph1 ?? '',
-    paragraph2: about.paragraph2 ?? '',
+    experience_items: JSON.stringify(about.experience_items ?? [], null, 2),
+    main_heading: about.main_heading ?? '',
+    main_description: about.main_description ?? '',
+    service_cards: JSON.stringify(about.service_cards ?? [], null, 2),
     skills_heading: about.skills_heading ?? '',
-    focus_areas: JSON.stringify(about.focus_areas ?? [], null, 2),
-    skills: JSON.stringify(about.skills ?? [], null, 2),
-    connect_heading: about.connect_heading ?? '',
-    connect_links: JSON.stringify(about.connect_links ?? [], null, 2),
+    skills_sections: JSON.stringify(about.skills_sections ?? [], null, 2),
+    work_history: Array.isArray(about.work_history) ? about.work_history : [],
   });
   const [message, setMessage] = useState({ type: '', text: '' });
 
+  function updateTimeline(i, field, value) {
+    const updated = [...form.work_history];
+    updated[i] = { ...updated[i], [field]: value };
+    setForm((f) => ({ ...f, work_history: updated }));
+  }
+
+  function addTimelineItem() {
+    setForm((f) => ({ ...f, work_history: [...f.work_history, { ...EMPTY_ITEM }] }));
+  }
+
+  function removeTimelineItem(i) {
+    setForm((f) => ({ ...f, work_history: f.work_history.filter((_, j) => j !== i) }));
+  }
+
   const handleSave = async (e) => {
     e.preventDefault();
-    let focus_areas, skills, connect_links;
+    let experience_items, service_cards, skills_sections;
     try {
-      focus_areas = JSON.parse(form.focus_areas);
-      skills = JSON.parse(form.skills);
-      connect_links = JSON.parse(form.connect_links);
-      if (!Array.isArray(focus_areas) || !Array.isArray(skills) || !Array.isArray(connect_links)) throw new Error('Must be arrays');
+      experience_items = JSON.parse(form.experience_items);
+      service_cards = JSON.parse(form.service_cards);
+      skills_sections = JSON.parse(form.skills_sections);
+      if (!Array.isArray(experience_items) || !Array.isArray(service_cards) || !Array.isArray(skills_sections)) throw new Error('Must be arrays');
     } catch (err) {
-      setMessage({ type: 'error', text: err.message || 'Invalid JSON in focus_areas, skills, or connect_links' });
+      setMessage({ type: 'error', text: err.message || 'Invalid JSON' });
       return;
     }
     const err = await updateAbout({
       subtitle: form.subtitle,
       title: form.title,
-      experience_number: form.experience_number,
+      experience_value: form.experience_value,
       experience_label: form.experience_label,
-      bullet1: form.bullet1,
-      bullet2: form.bullet2,
-      bullet3: form.bullet3,
-      section_heading: form.section_heading,
-      paragraph1: form.paragraph1,
-      paragraph2: form.paragraph2,
+      experience_items,
+      main_heading: form.main_heading,
+      main_description: form.main_description,
+      service_cards,
       skills_heading: form.skills_heading,
-      focus_areas,
-      skills,
-      connect_heading: form.connect_heading,
-      connect_links,
+      skills_sections,
+      work_history: form.work_history,
     });
     setMessage(err ? { type: 'error', text: err.message } : { type: 'success', text: 'Saved.' });
   };
+
+  const inputCls = 'w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none';
 
   return (
     <div>
       <h1 className="text-2xl font-bold mb-6">About Page</h1>
       <form onSubmit={handleSave} className="space-y-4 max-w-xl">
+
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="block text-sm text-gray-400 mb-2">Subtitle</label>
-            <input value={form.subtitle} onChange={(e) => setForm((f) => ({ ...f, subtitle: e.target.value }))} className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none" />
+            <input value={form.subtitle} onChange={(e) => setForm((f) => ({ ...f, subtitle: e.target.value }))} className={inputCls} />
           </div>
           <div>
             <label className="block text-sm text-gray-400 mb-2">Title</label>
-            <input value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none" />
+            <input value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} className={inputCls} />
           </div>
         </div>
+
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm text-gray-400 mb-2">Experience number</label>
-            <input value={form.experience_number} onChange={(e) => setForm((f) => ({ ...f, experience_number: e.target.value }))} className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none" />
+            <label className="block text-sm text-gray-400 mb-2">Experience value</label>
+            <input value={form.experience_value} onChange={(e) => setForm((f) => ({ ...f, experience_value: e.target.value }))} placeholder="3+" className={inputCls} />
           </div>
           <div>
             <label className="block text-sm text-gray-400 mb-2">Experience label</label>
-            <input value={form.experience_label} onChange={(e) => setForm((f) => ({ ...f, experience_label: e.target.value }))} className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none" />
+            <input value={form.experience_label} onChange={(e) => setForm((f) => ({ ...f, experience_label: e.target.value }))} placeholder="Years Experience" className={inputCls} />
           </div>
         </div>
+
         <div>
-          <label className="block text-sm text-gray-400 mb-2">Bullets (3 lines)</label>
-          <div className="space-y-2">
-            <input value={form.bullet1} onChange={(e) => setForm((f) => ({ ...f, bullet1: e.target.value }))} placeholder="Bullet 1" className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none" />
-            <input value={form.bullet2} onChange={(e) => setForm((f) => ({ ...f, bullet2: e.target.value }))} placeholder="Bullet 2" className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none" />
-            <input value={form.bullet3} onChange={(e) => setForm((f) => ({ ...f, bullet3: e.target.value }))} placeholder="Bullet 3" className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none" />
+          <label className="block text-sm text-gray-400 mb-2">Experience items (JSON array of strings)</label>
+          <textarea value={form.experience_items} onChange={(e) => setForm((f) => ({ ...f, experience_items: e.target.value }))} rows={4} className={`${inputCls} font-mono text-sm`} />
+        </div>
+
+        <div>
+          <label className="block text-sm text-gray-400 mb-2">Main heading</label>
+          <input value={form.main_heading} onChange={(e) => setForm((f) => ({ ...f, main_heading: e.target.value }))} className={inputCls} />
+        </div>
+
+        <div>
+          <label className="block text-sm text-gray-400 mb-2">Main description</label>
+          <textarea value={form.main_description} onChange={(e) => setForm((f) => ({ ...f, main_description: e.target.value }))} rows={3} className={inputCls} />
+        </div>
+
+        <div>
+          <label className="block text-sm text-gray-400 mb-2">Service cards (JSON)</label>
+          <textarea value={form.service_cards} onChange={(e) => setForm((f) => ({ ...f, service_cards: e.target.value }))} rows={6} className={`${inputCls} font-mono text-sm`} />
+        </div>
+
+        <div>
+          <label className="block text-sm text-gray-400 mb-2">Skills heading</label>
+          <input value={form.skills_heading} onChange={(e) => setForm((f) => ({ ...f, skills_heading: e.target.value }))} className={inputCls} />
+        </div>
+
+        <div>
+          <label className="block text-sm text-gray-400 mb-2">Skills sections (JSON)</label>
+          <textarea value={form.skills_sections} onChange={(e) => setForm((f) => ({ ...f, skills_sections: e.target.value }))} rows={8} className={`${inputCls} font-mono text-sm`} />
+        </div>
+
+        {/* Timeline */}
+        <div className="bg-zinc-900 rounded-xl p-5 space-y-4">
+          <div className="flex justify-between items-center">
+            <label className="text-sm font-semibold text-pink-400">Timeline / Work History</label>
+            <button type="button" onClick={addTimelineItem} className="px-3 py-1.5 bg-green-600 rounded-lg text-sm">+ Add</button>
           </div>
+          {form.work_history.length === 0 && (
+            <p className="text-xs text-gray-500">No items yet. Click + Add to create your first timeline entry.</p>
+          )}
+          {form.work_history.map((item, i) => (
+            <div key={i} className="p-4 bg-black rounded-xl border border-zinc-800 space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                <input value={item.year || ''} onChange={(e) => updateTimeline(i, 'year', e.target.value)} placeholder="Year (e.g. 2024)" className="p-2.5 bg-zinc-900 rounded-lg border border-zinc-700 outline-none text-sm" />
+                <select value={item.type || 'work'} onChange={(e) => updateTimeline(i, 'type', e.target.value)} className="p-2.5 bg-zinc-900 rounded-lg border border-zinc-700 outline-none text-sm">
+                  <option value="work">Work</option>
+                  <option value="education">Education</option>
+                </select>
+              </div>
+              <input value={item.role || ''} onChange={(e) => updateTimeline(i, 'role', e.target.value)} placeholder="Role / Degree title" className="w-full p-2.5 bg-zinc-900 rounded-lg border border-zinc-700 outline-none text-sm" />
+              <input value={item.company || ''} onChange={(e) => updateTimeline(i, 'company', e.target.value)} placeholder="Company / Institution" className="w-full p-2.5 bg-zinc-900 rounded-lg border border-zinc-700 outline-none text-sm" />
+              <textarea value={item.description || ''} onChange={(e) => updateTimeline(i, 'description', e.target.value)} placeholder="Description" rows={2} className="w-full p-2.5 bg-zinc-900 rounded-lg border border-zinc-700 outline-none text-sm" />
+              <button type="button" onClick={() => removeTimelineItem(i)} className="w-full py-1.5 bg-red-600 rounded-lg text-sm">Remove</button>
+            </div>
+          ))}
         </div>
-        <div>
-          <label className="block text-sm text-gray-400 mb-2">Section heading</label>
-          <input value={form.section_heading} onChange={(e) => setForm((f) => ({ ...f, section_heading: e.target.value }))} className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none" />
-        </div>
-        <div>
-          <label className="block text-sm text-gray-400 mb-2">Paragraph 1</label>
-          <textarea value={form.paragraph1} onChange={(e) => setForm((f) => ({ ...f, paragraph1: e.target.value }))} rows={3} className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none" />
-        </div>
-        <div>
-          <label className="block text-sm text-gray-400 mb-2">Paragraph 2</label>
-          <textarea value={form.paragraph2} onChange={(e) => setForm((f) => ({ ...f, paragraph2: e.target.value }))} rows={3} className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none" />
-        </div>
-        <div>
-          <label className="block text-sm text-gray-400 mb-2">Skills section heading</label>
-          <input value={form.skills_heading} onChange={(e) => setForm((f) => ({ ...f, skills_heading: e.target.value }))} className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none" />
-        </div>
-        <div>
-          <label className="block text-sm text-gray-400 mb-2">Focus areas (JSON)</label>
-          <textarea value={form.focus_areas} onChange={(e) => setForm((f) => ({ ...f, focus_areas: e.target.value }))} rows={6} className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none font-mono text-sm" />
-        </div>
-        <div>
-          <label className="block text-sm text-gray-400 mb-2">Skills (JSON)</label>
-          <textarea value={form.skills} onChange={(e) => setForm((f) => ({ ...f, skills: e.target.value }))} rows={8} className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none font-mono text-sm" />
-        </div>
-        <div>
-          <label className="block text-sm text-gray-400 mb-2">Connect heading</label>
-          <input value={form.connect_heading} onChange={(e) => setForm((f) => ({ ...f, connect_heading: e.target.value }))} className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none" />
-        </div>
-        <div>
-          <label className="block text-sm text-gray-400 mb-2">Connect links (JSON)</label>
-          <textarea value={form.connect_links} onChange={(e) => setForm((f) => ({ ...f, connect_links: e.target.value }))} rows={6} className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none font-mono text-sm" />
-        </div>
+
         {message.text && <p className={message.type === 'error' ? 'text-red-400' : 'text-green-400'}>{message.text}</p>}
         <button type="submit" className="px-6 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 font-semibold">Save</button>
       </form>
