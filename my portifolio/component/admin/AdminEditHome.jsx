@@ -106,10 +106,16 @@ export default function AdminEditHome() {
           <div>
             <label className="block text-xs text-gray-400 mb-1">Image URL</label>
             <input value={form.profile_image_url} onChange={(e) => set('profile_image_url', e.target.value)} className={inputCls} />
+            {form.profile_image_url && (
+              <img src={form.profile_image_url} alt="preview" onError={(e) => e.target.style.display='none'} onLoad={(e) => e.target.style.display='block'} className="mt-2 w-24 h-24 object-cover rounded-xl border border-zinc-700" />
+            )}
           </div>
           <div>
             <label className="block text-xs text-gray-400 mb-1">Hover image URL</label>
             <input value={form.profile_image_hover_url} onChange={(e) => set('profile_image_hover_url', e.target.value)} className={inputCls} />
+            {form.profile_image_hover_url && (
+              <img src={form.profile_image_hover_url} alt="hover preview" onError={(e) => e.target.style.display='none'} onLoad={(e) => e.target.style.display='block'} className="mt-2 w-24 h-24 object-cover rounded-xl border border-zinc-700" />
+            )}
           </div>
           <div>
             <label className="block text-xs text-gray-400 mb-1">Alt text</label>
