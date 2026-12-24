@@ -9,6 +9,7 @@ import AdminEditX from '../component/admin/AdminEditX';
 import AdminEditProjects from '../component/admin/AdminEditProjects';
 import AdminEditAbout from '../component/admin/AdminEditAbout';
 import AdminEditHome from '../component/admin/AdminEditHome';
+import AdminEditGallery from '../component/admin/AdminEditGallery';
 
 const DEFAULTS = {
   home: {
@@ -226,6 +227,8 @@ export default function AdminDashboard() {
             <AdminEditProjects />
           ) : activeTab === 'about' ? (
             <AdminEditAbout />
+          ) : activeTab === 'gallery' ? (
+            <AdminEditGallery />
           ) : activeTab === 'home' ? (
             <AdminEditHome />
           ) : (

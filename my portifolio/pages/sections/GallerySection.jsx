@@ -12,6 +12,23 @@ const FALLBACK = [
   { title: 'API Platform', category: 'Backend', image_url: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=600&q=80', description: 'RESTful API platform serving 1M+ requests/day with 99.9% uptime and auto-scaling.' },
 ];
 
+function getScreenshot(url) {
+  if (!url) return null;
+  return `https://api.microlink.io/?url=${encodeURIComponent(url)}&screenshot=true&meta=false&embed=screenshot.url`;
+}
+
+function CardMedia({ item, className }) {
+  if (item.video_url) {
+    return <video src={item.video_url} muted autoPlay loop playsInline className={className} />;
+  }
+  const src = item.site_url ? getScreenshot(item.site_url) : item.image_url;
+  if (src) {
+    return <img src={src} alt={item.title} className={className}
+      onError={(e) => { e.target.src = 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&q=80'; }} />;
+  }
+  return null;
+}
+
 function FlipCard({ item, onClick }) {
   const [flipped, setFlipped] = useState(false);
 
@@ -32,9 +49,7 @@ function FlipCard({ item, onClick }) {
         {/* Front */}
         <div className="w-full rounded-2xl overflow-hidden" style={{ backfaceVisibility: 'hidden' }}>
           <div className="relative overflow-hidden rounded-2xl">
-            <img src={item.image_url} alt={item.title}
-              className="w-full h-52 sm:h-60 object-cover"
-              onError={(e) => { e.target.src = 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&q=80'; }} />
+            <CardMedia item={item} className="w-full h-52 sm:h-60 object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
             <div className="absolute bottom-3 left-3 right-3">
               <span className="text-[10px] uppercase tracking-[0.2em] text-violet-300 bg-violet-500/20 backdrop-blur-sm px-2.5 py-1 rounded-full">
@@ -143,8 +158,14 @@ export default function GallerySection() {
               transition={{ type: 'spring', stiffness: 280, damping: 25 }}
               style={{ transformStyle: 'preserve-3d', perspective: 1000 }}
               onClick={(e) => e.stopPropagation()}>
-              <img src={selected.image_url} alt={selected.title}
-                className="w-full rounded-2xl object-contain max-h-[65vh] shadow-2xl" />
+              {selected.video_url ? (
+                <video src={selected.video_url} muted autoPlay loop playsInline controls
+                  className="w-full rounded-2xl max-h-[65vh] shadow-2xl" />
+              ) : (
+                <img src={selected.site_url ? getScreenshot(selected.site_url) : selected.image_url} alt={selected.title}
+                  className="w-full rounded-2xl object-contain max-h-[65vh] shadow-2xl"
+                  onError={(e) => { e.target.src = 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&q=80'; }} />
+              )}
               <div className="mt-5 px-2">
                 <div className="flex items-start justify-between gap-4">
                   <div>
