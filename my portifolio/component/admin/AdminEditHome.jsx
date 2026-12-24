@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { useSiteContent } from '../../src/context/SiteContentContext';
 
+const inputCls = 'w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none text-sm';
+const sectionCls = 'bg-zinc-900 rounded-xl p-5 space-y-3';
+
 export default function AdminEditHome() {
   const { home, updateHome } = useSiteContent();
   const [form, setForm] = useState({
@@ -15,22 +18,29 @@ export default function AdminEditHome() {
     profile_alt: home.profile_alt ?? '',
     profile_badge_text: home.profile_badge_text ?? '',
     about_text: home.about_text ?? '',
-    tech_stack: JSON.stringify(home.tech_stack ?? [], null, 2),
-    stats: JSON.stringify(home.stats ?? [], null, 2),
+    tech_stack: Array.isArray(home.tech_stack) ? home.tech_stack : [],
+    stats: Array.isArray(home.stats) ? home.stats : [],
   });
   const [message, setMessage] = useState({ type: '', text: '' });
 
+  function set(field, value) {
+    setForm((f) => ({ ...f, [field]: value }));
+  }
+
+  function updateTech(i, value) {
+    const arr = [...form.tech_stack];
+    arr[i] = value;
+    set('tech_stack', arr);
+  }
+
+  function updateStat(i, field, value) {
+    const arr = [...form.stats];
+    arr[i] = { ...arr[i], [field]: value };
+    set('stats', arr);
+  }
+
   const handleSave = async (e) => {
     e.preventDefault();
-    let tech_stack, stats;
-    try {
-      tech_stack = JSON.parse(form.tech_stack);
-      stats = JSON.parse(form.stats);
-      if (!Array.isArray(tech_stack) || !Array.isArray(stats)) throw new Error('Must be arrays');
-    } catch (err) {
-      setMessage({ type: 'error', text: err.message || 'Invalid JSON' });
-      return;
-    }
     const err = await updateHome({
       hero_title: form.hero_title,
       hero_subtitle: form.hero_subtitle,
@@ -43,8 +53,8 @@ export default function AdminEditHome() {
       profile_alt: form.profile_alt,
       profile_badge_text: form.profile_badge_text,
       about_text: form.about_text,
-      tech_stack,
-      stats,
+      tech_stack: form.tech_stack.filter(Boolean),
+      stats: form.stats,
     });
     setMessage(err ? { type: 'error', text: err.message } : { type: 'success', text: 'Saved.' });
   };
@@ -52,67 +62,100 @@ export default function AdminEditHome() {
   return (
     <div>
       <h1 className="text-2xl font-bold mb-6">Home Page</h1>
-      <form onSubmit={handleSave} className="space-y-4 max-w-xl">
-        <div>
-          <label className="block text-sm text-gray-400 mb-2">Hero title</label>
-          <input value={form.hero_title} onChange={(e) => setForm((f) => ({ ...f, hero_title: e.target.value }))} className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none" />
-        </div>
-        <div>
-          <label className="block text-sm text-gray-400 mb-2">Hero subtitle</label>
-          <input value={form.hero_subtitle} onChange={(e) => setForm((f) => ({ ...f, hero_subtitle: e.target.value }))} className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none" />
-        </div>
-        <div className="grid grid-cols-2 gap-4">
+      <form onSubmit={handleSave} className="space-y-5 max-w-xl">
+
+        {/* Hero */}
+        <div className={sectionCls}>
+          <p className="text-xs font-semibold text-pink-400 uppercase tracking-wider">Hero</p>
           <div>
-            <label className="block text-sm text-gray-400 mb-2">CTA primary text</label>
-            <input value={form.cta_primary_text} onChange={(e) => setForm((f) => ({ ...f, cta_primary_text: e.target.value }))} className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none" />
+            <label className="block text-xs text-gray-400 mb-1">Title</label>
+            <input value={form.hero_title} onChange={(e) => set('hero_title', e.target.value)} className={inputCls} />
           </div>
           <div>
-            <label className="block text-sm text-gray-400 mb-2">CTA primary href</label>
-            <input value={form.cta_primary_href} onChange={(e) => setForm((f) => ({ ...f, cta_primary_href: e.target.value }))} className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none" />
+            <label className="block text-xs text-gray-400 mb-1">Subtitle</label>
+            <input value={form.hero_subtitle} onChange={(e) => set('hero_subtitle', e.target.value)} className={inputCls} />
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-4">
+
+        {/* Buttons */}
+        <div className={sectionCls}>
+          <p className="text-xs font-semibold text-pink-400 uppercase tracking-wider">CTA Buttons</p>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs text-gray-400 mb-1">Primary text</label>
+              <input value={form.cta_primary_text} onChange={(e) => set('cta_primary_text', e.target.value)} className={inputCls} />
+            </div>
+            <div>
+              <label className="block text-xs text-gray-400 mb-1">Primary link</label>
+              <input value={form.cta_primary_href} onChange={(e) => set('cta_primary_href', e.target.value)} className={inputCls} />
+            </div>
+            <div>
+              <label className="block text-xs text-gray-400 mb-1">Secondary text</label>
+              <input value={form.cta_secondary_text} onChange={(e) => set('cta_secondary_text', e.target.value)} className={inputCls} />
+            </div>
+            <div>
+              <label className="block text-xs text-gray-400 mb-1">Secondary link</label>
+              <input value={form.cta_secondary_href} onChange={(e) => set('cta_secondary_href', e.target.value)} className={inputCls} />
+            </div>
+          </div>
+        </div>
+
+        {/* Profile */}
+        <div className={sectionCls}>
+          <p className="text-xs font-semibold text-pink-400 uppercase tracking-wider">Profile</p>
           <div>
-            <label className="block text-sm text-gray-400 mb-2">CTA secondary text</label>
-            <input value={form.cta_secondary_text} onChange={(e) => setForm((f) => ({ ...f, cta_secondary_text: e.target.value }))} className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none" />
+            <label className="block text-xs text-gray-400 mb-1">Image URL</label>
+            <input value={form.profile_image_url} onChange={(e) => set('profile_image_url', e.target.value)} className={inputCls} />
           </div>
           <div>
-            <label className="block text-sm text-gray-400 mb-2">CTA secondary href</label>
-            <input value={form.cta_secondary_href} onChange={(e) => setForm((f) => ({ ...f, cta_secondary_href: e.target.value }))} className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none" />
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm text-gray-400 mb-2">Profile image URL</label>
-            <input value={form.profile_image_url} onChange={(e) => setForm((f) => ({ ...f, profile_image_url: e.target.value }))} className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none" />
+            <label className="block text-xs text-gray-400 mb-1">Hover image URL</label>
+            <input value={form.profile_image_hover_url} onChange={(e) => set('profile_image_hover_url', e.target.value)} className={inputCls} />
           </div>
           <div>
-            <label className="block text-sm text-gray-400 mb-2">Profile image hover URL</label>
-            <input value={form.profile_image_hover_url} onChange={(e) => setForm((f) => ({ ...f, profile_image_hover_url: e.target.value }))} className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none" />
+            <label className="block text-xs text-gray-400 mb-1">Alt text</label>
+            <input value={form.profile_alt} onChange={(e) => set('profile_alt', e.target.value)} className={inputCls} />
+          </div>
+          <div>
+            <label className="block text-xs text-gray-400 mb-1">Badge text (e.g. Full Stack Dev)</label>
+            <input value={form.profile_badge_text} onChange={(e) => set('profile_badge_text', e.target.value)} placeholder="Full Stack Dev" className={inputCls} />
+          </div>
+          <div>
+            <label className="block text-xs text-gray-400 mb-1">About text</label>
+            <textarea value={form.about_text} onChange={(e) => set('about_text', e.target.value)} rows={3} className={inputCls} />
           </div>
         </div>
-        <div>
-          <label className="block text-sm text-gray-400 mb-2">Profile alt text</label>
-          <input value={form.profile_alt} onChange={(e) => setForm((f) => ({ ...f, profile_alt: e.target.value }))} className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none" />
+
+        {/* Tech stack */}
+        <div className={sectionCls}>
+          <div className="flex justify-between items-center">
+            <p className="text-xs font-semibold text-pink-400 uppercase tracking-wider">Tech Stack Ticker</p>
+            <button type="button" onClick={() => set('tech_stack', [...form.tech_stack, ''])} className="px-3 py-1.5 bg-green-600 rounded-lg text-xs">+ Add</button>
+          </div>
+          {form.tech_stack.map((tech, i) => (
+            <div key={i} className="flex gap-2">
+              <input value={tech} onChange={(e) => updateTech(i, e.target.value)} placeholder="e.g. React" className={inputCls} />
+              <button type="button" onClick={() => set('tech_stack', form.tech_stack.filter((_, j) => j !== i))} className="px-3 bg-red-600 rounded-xl text-sm">×</button>
+            </div>
+          ))}
         </div>
-        <div>
-          <label className="block text-sm text-gray-400 mb-2">Profile badge text</label>
-          <input value={form.profile_badge_text} onChange={(e) => setForm((f) => ({ ...f, profile_badge_text: e.target.value }))} placeholder="e.g. Full Stack Dev" className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none" />
+
+        {/* Stats */}
+        <div className={sectionCls}>
+          <div className="flex justify-between items-center">
+            <p className="text-xs font-semibold text-pink-400 uppercase tracking-wider">Stats</p>
+            <button type="button" onClick={() => set('stats', [...form.stats, { value: '', label: '' }])} className="px-3 py-1.5 bg-green-600 rounded-lg text-xs">+ Add</button>
+          </div>
+          {form.stats.map((stat, i) => (
+            <div key={i} className="flex gap-2 items-center">
+              <input value={stat.value || ''} onChange={(e) => updateStat(i, 'value', e.target.value)} placeholder="Value (e.g. 50+)" className={inputCls} />
+              <input value={stat.label || ''} onChange={(e) => updateStat(i, 'label', e.target.value)} placeholder="Label (e.g. Projects)" className={inputCls} />
+              <button type="button" onClick={() => set('stats', form.stats.filter((_, j) => j !== i))} className="px-3 bg-red-600 rounded-xl text-sm flex-shrink-0">×</button>
+            </div>
+          ))}
         </div>
-        <div>
-          <label className="block text-sm text-gray-400 mb-2">About text</label>
-          <textarea value={form.about_text} onChange={(e) => setForm((f) => ({ ...f, about_text: e.target.value }))} rows={3} className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none" />
-        </div>
-        <div>
-          <label className="block text-sm text-gray-400 mb-2">Tech stack (JSON array)</label>
-          <textarea value={form.tech_stack} onChange={(e) => setForm((f) => ({ ...f, tech_stack: e.target.value }))} rows={4} className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none font-mono text-sm" />
-        </div>
-        <div>
-          <label className="block text-sm text-gray-400 mb-2">Stats (JSON array of value/label objects)</label>
-          <textarea value={form.stats} onChange={(e) => setForm((f) => ({ ...f, stats: e.target.value }))} rows={5} className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none font-mono text-sm" />
-        </div>
+
         {message.text && <p className={message.type === 'error' ? 'text-red-400' : 'text-green-400'}>{message.text}</p>}
-        <button type="submit" className="px-6 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 font-semibold">Save</button>
+        <button type="submit" className="px-6 py-3 rounded-xl bg-pink-600 hover:bg-pink-700 font-semibold">Save</button>
       </form>
     </div>
   );
