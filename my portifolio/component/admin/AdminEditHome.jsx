@@ -16,7 +16,7 @@ export default function AdminEditHome() {
     profile_image_url: home.profile_image_url ?? '',
     profile_image_hover_url: home.profile_image_hover_url ?? '',
     profile_alt: home.profile_alt ?? '',
-    profile_badge_text: home.profile_badge_text ?? '',
+    profile_badge_texts: Array.isArray(home.profile_badge_texts) ? home.profile_badge_texts : (home.profile_badge_text ? [home.profile_badge_text] : ['Full Stack Dev']),
     about_text: home.about_text ?? '',
     tech_stack: Array.isArray(home.tech_stack) ? home.tech_stack : [],
     stats: Array.isArray(home.stats) ? home.stats : [],
@@ -51,7 +51,7 @@ export default function AdminEditHome() {
       profile_image_url: form.profile_image_url,
       profile_image_hover_url: form.profile_image_hover_url,
       profile_alt: form.profile_alt,
-      profile_badge_text: form.profile_badge_text,
+      profile_badge_texts: form.profile_badge_texts.filter(Boolean),
       about_text: form.about_text,
       tech_stack: form.tech_stack.filter(Boolean),
       stats: form.stats,
@@ -116,8 +116,16 @@ export default function AdminEditHome() {
             <input value={form.profile_alt} onChange={(e) => set('profile_alt', e.target.value)} className={inputCls} />
           </div>
           <div>
-            <label className="block text-xs text-gray-400 mb-1">Badge text (e.g. Full Stack Dev)</label>
-            <input value={form.profile_badge_text} onChange={(e) => set('profile_badge_text', e.target.value)} placeholder="Full Stack Dev" className={inputCls} />
+            <div className="flex justify-between items-center mb-1">
+              <label className="text-xs text-gray-400">Badge texts (cycle one at a time)</label>
+              <button type="button" onClick={() => set('profile_badge_texts', [...form.profile_badge_texts, ''])} className="px-3 py-1 bg-green-600 rounded-lg text-xs">+ Add</button>
+            </div>
+            {form.profile_badge_texts.map((t, i) => (
+              <div key={i} className="flex gap-2 mb-2">
+                <input value={t} onChange={(e) => { const a = [...form.profile_badge_texts]; a[i] = e.target.value; set('profile_badge_texts', a); }} placeholder="e.g. Full Stack Dev" className={inputCls} />
+                <button type="button" onClick={() => set('profile_badge_texts', form.profile_badge_texts.filter((_, j) => j !== i))} className="px-3 bg-red-600 rounded-xl text-sm">×</button>
+              </div>
+            ))}
           </div>
           <div>
             <label className="block text-xs text-gray-400 mb-1">About text</label>

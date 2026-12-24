@@ -36,18 +36,32 @@ function Counter({ value }) {
   return <motion.span ref={ref}>{display}</motion.span>;
 }
 
-function TypewriterBadge({ text }) {
+function TypewriterBadge({ texts = [] }) {
+  const [index, setIndex] = useState(0);
   const [displayed, setDisplayed] = useState('');
+  const [deleting, setDeleting] = useState(false);
+
   useEffect(() => {
-    setDisplayed('');
-    let i = 0;
-    const id = setInterval(() => {
-      i++;
-      setDisplayed(text.slice(0, i));
-      if (i >= text.length) clearInterval(id);
-    }, 60);
-    return () => clearInterval(id);
-  }, [text]);
+    if (!texts.length) return;
+    const current = texts[index % texts.length];
+    if (!deleting && displayed.length < current.length) {
+      const id = setTimeout(() => setDisplayed(current.slice(0, displayed.length + 1)), 60);
+      return () => clearTimeout(id);
+    }
+    if (!deleting && displayed.length === current.length) {
+      const id = setTimeout(() => setDeleting(true), 1800);
+      return () => clearTimeout(id);
+    }
+    if (deleting && displayed.length > 0) {
+      const id = setTimeout(() => setDisplayed(displayed.slice(0, -1)), 35);
+      return () => clearTimeout(id);
+    }
+    if (deleting && displayed.length === 0) {
+      setDeleting(false);
+      setIndex(i => i + 1);
+    }
+  }, [displayed, deleting, index, texts]);
+
   return <span>{displayed}<span className="animate-pulse">|</span></span>;
 }
 
@@ -154,7 +168,7 @@ export default function HeroSection() {
                   className="absolute -bottom-3 -right-3 bg-zinc-900/95 backdrop-blur-sm border border-zinc-700/60 rounded-xl px-3 py-2 text-xs font-semibold shadow-2xl"
                   initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 1.1, type: 'spring' }} style={{ translateZ: 24 }}>
-                  <span className="text-violet-400">✦</span> <TypewriterBadge text={home.profile_badge_text || 'Full Stack Dev'} />
+                  <span className="text-violet-400">✦</span> <TypewriterBadge texts={Array.isArray(home.profile_badge_texts) ? home.profile_badge_texts : [home.profile_badge_text || 'Full Stack Dev']} />
                 </motion.div>
                 <motion.div
                   className="absolute -top-3 -left-3 bg-zinc-900/95 backdrop-blur-sm border border-zinc-700/60 rounded-xl px-3 py-2 text-xs font-medium shadow-2xl"
