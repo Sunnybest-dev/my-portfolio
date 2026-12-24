@@ -29,13 +29,24 @@ export default function Navbar() {
 
   // Active section detection
   useEffect(() => {
+    const visible = new Map();
     const observers = [];
     NAV_ITEMS.forEach(({ id }) => {
       const el = document.getElementById(id);
       if (!el) return;
       const obs = new IntersectionObserver(
-        ([entry]) => { if (entry.isIntersecting) setActive(id); },
-        { threshold: 0.3 }
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            visible.set(id, entry.boundingClientRect.top);
+          } else {
+            visible.delete(id);
+          }
+          if (visible.size > 0) {
+            const topmost = [...visible.entries()].reduce((a, b) => a[1] < b[1] ? a : b);
+            setActive(topmost[0]);
+          }
+        },
+        { threshold: 0.15, rootMargin: '-10% 0px -10% 0px' }
       );
       obs.observe(el);
       observers.push(obs);

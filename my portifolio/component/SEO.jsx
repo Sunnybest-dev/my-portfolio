@@ -42,7 +42,7 @@ export default function SEO({
     document.title = finalTitle;
     
     // Update favicon dynamically
-    const faviconUrl = finalOgImage || '/profile.jpg';
+    const faviconUrl = seoData.favicon_url || finalOgImage || '/profile.jpg';
     let favicon = document.querySelector('link[rel="icon"]');
     if (!favicon) {
       favicon = document.createElement('link');

@@ -45,13 +45,13 @@ export default function AboutSection() {
             initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}>
             {about.subtitle || 'About Me'}
           </motion.p>
-          <motion.h2
+          <motion.h4
             className="font-display font-extrabold leading-[0.9] tracking-tight text-gradient"
             style={{ fontSize: 'clamp(2rem, 5.5vw, 3.8rem)' }}
             initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }} transition={{ duration: 0.65 }}>
             {about.title || 'Who I Am'}
-          </motion.h2>
+          </motion.h4>
         </div>
 
         {/* Experience card + description */}

@@ -54,7 +54,7 @@ export default function ProjectsSection() {
               {page.description}
             </motion.p>
           )}
-        </motion.div>
+        </div>
 
         {list.length === 0 ? (
           <p className="text-center text-zinc-700 py-16 text-sm">No projects added yet.</p>

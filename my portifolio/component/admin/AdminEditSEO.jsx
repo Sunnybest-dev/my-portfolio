@@ -4,6 +4,7 @@ import { db } from '../../src/lib/firebase';
 
 export default function AdminEditSEO() {
   const [seoSettings, setSeoSettings] = useState({
+    favicon_url: '',
     site_name: 'Sunday Daniel Aniedeh Portfolio',
     domain_url: 'https://yourdomain.com',
     default_title: 'Sunday Daniel Aniedeh - Full Stack Developer',
@@ -61,6 +62,22 @@ export default function AdminEditSEO() {
         <div className="bg-zinc-900 p-6 rounded-xl space-y-4">
           <h2 className="text-lg font-semibold text-yellow-500 mb-4">🌐 Domain & Site Info</h2>
           
+          <div>
+            <label className="block text-sm text-gray-400 mb-2">Favicon URL</label>
+            <div className="flex items-center gap-4 mb-1">
+              {seoSettings.favicon_url && (
+                <img src={seoSettings.favicon_url} alt="Favicon preview" className="w-8 h-8 rounded object-cover border border-zinc-700" />
+              )}
+              <input
+                value={seoSettings.favicon_url}
+                onChange={(e) => handleChange('favicon_url', e.target.value)}
+                className="flex-1 p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-yellow-500 outline-none"
+                placeholder="https://example.com/favicon.png"
+              />
+            </div>
+            <p className="text-xs text-gray-500">Paste any image URL — shown as the browser tab icon</p>
+          </div>
+
           <div>
             <label className="block text-sm text-gray-400 mb-2">Site Name</label>
             <input

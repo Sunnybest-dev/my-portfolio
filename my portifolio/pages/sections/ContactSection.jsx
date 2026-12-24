@@ -4,7 +4,7 @@ import { useSiteContent } from '../../src/context/SiteContentContext';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '../../src/lib/firebase';
 import { useMotionValue, useSpring, useTransform } from 'framer-motion';
-import SocialIcon from '../SocialIcon';
+import SocialIcon from '../../component/SocialIcon';
 
 const fadeUp = { hidden: { opacity: 0, y: 32 }, show: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } } };
 const stagger = { show: { transition: { staggerChildren: 0.09, delayChildren: 0.08 } } };
@@ -85,13 +85,13 @@ export default function ContactSection() {
             initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}>
             {contact.subtitle || "Let's Talk"}
           </motion.p>
-          <motion.h2
+          <motion.h4
             className="font-display font-extrabold leading-[0.9] tracking-tight text-gradient"
             style={{ fontSize: 'clamp(2rem, 5.5vw, 3.8rem)' }}
             initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }} transition={{ duration: 0.65 }}>
             {contact.title || 'Get In Touch'}
-          </motion.h2>
+          </motion.h4>
           {contact.intro_text && (
             <motion.p className="text-zinc-500 max-w-lg mx-auto mt-3 text-sm sm:text-base"
               initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.2 }}>

@@ -45,7 +45,7 @@ function Footer() {
         <div className="flex flex-col sm:flex-row items-center gap-4">
           <span className="font-display font-extrabold tracking-[0.2em] text-sm"
             style={{ background: 'linear-gradient(135deg,#a78bfa,#818cf8)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
-            {navbar?.logo_text || 'ES'}
+            {navbar?.logo_text}
           </span>
           <span className="text-zinc-700 text-xs font-body hidden sm:block">—</span>
           <span className="text-zinc-700 text-xs font-body">© {year} All rights reserved</span>
@@ -64,7 +64,7 @@ function Footer() {
           </div>
         )}
 
-        <span className="text-zinc-700 text-xs font-body">Designed & Built with ♥</span>
+        <span className="text-zinc-700 text-xs font-body">Designed & Built by Smart</span>
       </div>
     </footer>
   );

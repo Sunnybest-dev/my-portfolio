@@ -7,6 +7,7 @@ import Preloader from '../component/Preloader';
 import SEO from '../component/SEO';
 import SinglePage from '../pages/SinglePage';
 import Resume from '../pages/Resume';
+import XPage from '../pages/XPage';
 import AdminLogin from '../pages/AdminLogin';
 import AdminDashboard from '../pages/AdminDashboard';
 import AdminMessages from '../pages/AdminMessages';
@@ -61,6 +62,7 @@ function App() {
       <Routes>
         <Route path="/*" element={<SinglePage />} />
         <Route path="/resume" element={<Resume />} />
+        <Route path="/x" element={<XPage />} />
       </Routes>
     </>
   );

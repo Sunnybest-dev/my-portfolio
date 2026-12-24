@@ -16,7 +16,15 @@ export default function AdminLogin() {
       await signInWithEmailAndPassword(auth, email, password);
       navigate('/admin/dashboard');
     } catch (err) {
-      setError(err.message);
+      const codes = {
+        'auth/user-not-found': 'No account found with this email.',
+        'auth/wrong-password': 'Incorrect password.',
+        'auth/invalid-credential': 'Invalid email or password.',
+        'auth/too-many-requests': 'Too many attempts. Try again later.',
+        'auth/network-request-failed': 'Network error. Check your connection.',
+        'auth/internal-error': 'Firebase internal error — check that Email/Password sign-in is enabled in Firebase Console and the user exists.',
+      };
+      setError(codes[err.code] || err.message);
     }
   }
 

@@ -20,6 +20,7 @@ export const defaultHome = {
   profile_image_url: '/profile.jpg',
   profile_image_hover_url: '/profile2.jpg',
   profile_alt: 'Esther Sunday',
+  profile_badge_text: 'Full Stack Dev',
   about_text: "I'm a passionate Full Stack Developer specializing in creating beautiful, functional, and user-centered digital experiences. With expertise in modern web technologies, I transform ideas into innovative solutions that make a difference.",
   tech_stack: ['React', 'Node.js', 'TypeScript', 'Tailwind CSS', 'MongoDB', 'AWS'],
   stats: [

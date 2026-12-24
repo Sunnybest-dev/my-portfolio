@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion, useScroll, useTransform, useSpring, useMotionValue, useInView } from 'framer-motion';
 import { useSiteContent } from '../../src/context/SiteContentContext';
 
@@ -34,6 +34,21 @@ function Counter({ value }) {
   const display = useTransform(spring, v => String(value).replace(/[\d.]+/, Math.round(v)));
   if (inView) spring.set(num);
   return <motion.span ref={ref}>{display}</motion.span>;
+}
+
+function TypewriterBadge({ text }) {
+  const [displayed, setDisplayed] = useState('');
+  useEffect(() => {
+    setDisplayed('');
+    let i = 0;
+    const id = setInterval(() => {
+      i++;
+      setDisplayed(text.slice(0, i));
+      if (i >= text.length) clearInterval(id);
+    }, 60);
+    return () => clearInterval(id);
+  }, [text]);
+  return <span>{displayed}<span className="animate-pulse">|</span></span>;
 }
 
 export default function HeroSection() {
@@ -139,7 +154,7 @@ export default function HeroSection() {
                   className="absolute -bottom-3 -right-3 bg-zinc-900/95 backdrop-blur-sm border border-zinc-700/60 rounded-xl px-3 py-2 text-xs font-semibold shadow-2xl"
                   initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 1.1, type: 'spring' }} style={{ translateZ: 24 }}>
-                  <span className="text-violet-400">✦</span> Full Stack Dev
+                  <span className="text-violet-400">✦</span> <TypewriterBadge text={home.profile_badge_text || 'Full Stack Dev'} />
                 </motion.div>
                 <motion.div
                   className="absolute -top-3 -left-3 bg-zinc-900/95 backdrop-blur-sm border border-zinc-700/60 rounded-xl px-3 py-2 text-xs font-medium shadow-2xl"
@@ -155,10 +170,12 @@ export default function HeroSection() {
 
       {/* Tech ticker — fixed at bottom of section */}
       {techStack.length > 0 && (
-        <div className="relative z-10 overflow-hidden border-t border-zinc-900/80 py-3 mt-auto">
-          <motion.div className="flex gap-8 whitespace-nowrap w-max"
-            animate={{ x: ['0%', '-50%'] }}
-            transition={{ duration: 25, repeat: Infinity, ease: 'linear' }}>
+        <div className="relative top-5 z-10 overflow-hidden border-t pt-5 border-zinc-900/80 pb-10 mt-auto">
+          <motion.div
+            className="flex gap-8 whitespace-nowrap w-max"
+            initial={{ x: '100%' }}
+            animate={{ x: '-100%' }}
+            transition={{ duration: 25, repeat: Infinity, ease: 'linear', repeatType: 'loop' }}>
             {[...techStack, ...techStack].map((tech, i) => (
               <span key={i} className="text-zinc-700 text-[10px] uppercase tracking-[0.25em] font-body">{tech}</span>
             ))}

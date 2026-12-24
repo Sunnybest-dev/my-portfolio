@@ -13,6 +13,7 @@ export default function AdminEditHome() {
     profile_image_url: home.profile_image_url ?? '',
     profile_image_hover_url: home.profile_image_hover_url ?? '',
     profile_alt: home.profile_alt ?? '',
+    profile_badge_text: home.profile_badge_text ?? '',
     about_text: home.about_text ?? '',
     tech_stack: JSON.stringify(home.tech_stack ?? [], null, 2),
     stats: JSON.stringify(home.stats ?? [], null, 2),
@@ -40,6 +41,7 @@ export default function AdminEditHome() {
       profile_image_url: form.profile_image_url,
       profile_image_hover_url: form.profile_image_hover_url,
       profile_alt: form.profile_alt,
+      profile_badge_text: form.profile_badge_text,
       about_text: form.about_text,
       tech_stack,
       stats,
@@ -92,6 +94,10 @@ export default function AdminEditHome() {
         <div>
           <label className="block text-sm text-gray-400 mb-2">Profile alt text</label>
           <input value={form.profile_alt} onChange={(e) => setForm((f) => ({ ...f, profile_alt: e.target.value }))} className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none" />
+        </div>
+        <div>
+          <label className="block text-sm text-gray-400 mb-2">Profile badge text</label>
+          <input value={form.profile_badge_text} onChange={(e) => setForm((f) => ({ ...f, profile_badge_text: e.target.value }))} placeholder="e.g. Full Stack Dev" className="w-full p-3 bg-zinc-800 border border-zinc-700 rounded-xl focus:border-pink-500 outline-none" />
         </div>
         <div>
           <label className="block text-sm text-gray-400 mb-2">About text</label>
