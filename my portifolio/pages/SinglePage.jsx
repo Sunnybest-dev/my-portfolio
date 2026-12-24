@@ -10,6 +10,7 @@ import TimelineSection from './sections/TimelineSection';
 import TestimonialsSection from './sections/TestimonialsSection';
 import GallerySection from './sections/GallerySection';
 import ContactSection from './sections/ContactSection';
+import XSection from './sections/XSection';
 import SocialIcon from '../component/SocialIcon';
 
 function MeshBackground() {
@@ -89,6 +90,7 @@ export default function SinglePage() {
         <section id="timeline"><TimelineSection /></section>
         {showTestimonials && <section id="testimonials"><TestimonialsSection /></section>}
         <section id="gallery"><GallerySection /></section>
+        <section id="x"><XSection /></section>
         <section id="contact"><ContactSection /></section>
       </div>
       <Footer />

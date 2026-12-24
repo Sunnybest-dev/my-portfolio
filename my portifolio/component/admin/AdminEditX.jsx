@@ -64,6 +64,20 @@ export default function AdminEditX() {
     update('featured_posts', posts);
   }
 
+  async function handleReset() {
+    if (!confirm('Reset to default content? This will overwrite your current X settings.')) return;
+    setData(DEFAULT);
+    setSaving(true);
+    try {
+      await setDoc(doc(db, 'x_content', 'main'), DEFAULT);
+      setMsg('Reset to defaults and saved!');
+    } catch (err) {
+      setMsg('Error: ' + err.message);
+    }
+    setSaving(false);
+    setTimeout(() => setMsg(''), 3000);
+  }
+
   async function handleSave(e) {
     e.preventDefault();
     setSaving(true);
@@ -184,9 +198,14 @@ export default function AdminEditX() {
         </div>
 
         {msg && <p className={msg.startsWith('Error') ? 'text-red-400' : 'text-green-400'}>{msg}</p>}
-        <button type="submit" disabled={saving} className="px-10 py-4 rounded-full bg-yellow-600 hover:bg-yellow-700 font-semibold disabled:opacity-50">
-          {saving ? 'Saving...' : 'Save X Settings'}
-        </button>
+        <div className="flex gap-3">
+          <button type="submit" disabled={saving} className="px-10 py-4 rounded-full bg-yellow-600 hover:bg-yellow-700 font-semibold disabled:opacity-50">
+            {saving ? 'Saving...' : 'Save X Settings'}
+          </button>
+          <button type="button" onClick={handleReset} disabled={saving} className="px-6 py-4 rounded-full bg-zinc-700 hover:bg-zinc-600 font-semibold text-sm disabled:opacity-50">
+            Reset to Default
+          </button>
+        </div>
       </form>
     </div>
   );
