@@ -213,6 +213,25 @@ export default function AdminFieldRenderer({ contentKey: key, value, updateField
         </div>
       );
     }
+    if (key === 'items' && Array.isArray(value) && (value.length === 0 || value[0]?.name !== undefined)) {
+      // testimonials items
+      return (
+        <div className="bg-zinc-900 rounded-xl p-6">
+          <label className="block text-sm text-gray-400 mb-4">Testimonials</label>
+          <p className="text-xs text-zinc-600 mb-4">Add real client reviews here. Enable them from the Site Settings tab.</p>
+          {value.map((t, i) => (
+            <div key={i} className="mb-4 p-4 bg-black rounded-xl border border-zinc-800">
+              <input placeholder="Client Name" value={t.name || ''} onChange={(e) => updateArrayItem(key, i, { ...t, name: e.target.value })} className="w-full p-3 mb-3 bg-zinc-900 rounded-xl border border-zinc-800 outline-none" />
+              <input placeholder="Role / Company" value={t.role || ''} onChange={(e) => updateArrayItem(key, i, { ...t, role: e.target.value })} className="w-full p-3 mb-3 bg-zinc-900 rounded-xl border border-zinc-800 outline-none" />
+              <textarea placeholder="Testimonial text" value={t.text || ''} onChange={(e) => updateArrayItem(key, i, { ...t, text: e.target.value })} className="w-full p-3 mb-3 bg-zinc-900 rounded-xl border border-zinc-800 outline-none" rows={3} />
+              <input placeholder="Avatar initials (e.g. JD)" value={t.avatar || ''} onChange={(e) => updateArrayItem(key, i, { ...t, avatar: e.target.value })} className="w-full p-3 mb-3 bg-zinc-900 rounded-xl border border-zinc-800 outline-none" />
+              <button onClick={() => removeArrayItem(key, i)} className="w-full py-2 bg-red-600 rounded-xl text-sm">Remove</button>
+            </div>
+          ))}
+          <button onClick={() => addArrayItem(key, { name: '', role: '', text: '', avatar: '' })} className="mt-2 px-4 py-2 bg-green-600 rounded-xl text-sm">+ Add Testimonial</button>
+        </div>
+      );
+    }
     if (key === 'certifications') {
       return (
         <div className="bg-zinc-900 rounded-xl p-6">
@@ -236,6 +255,22 @@ export default function AdminFieldRenderer({ contentKey: key, value, updateField
       <div key={key}>
         <label className="block text-sm text-gray-400 mb-2 capitalize">{key.replace(/_/g, ' ')}</label>
         <textarea value={JSON.stringify(value, null, 2)} onChange={(e) => { try { updateField(key, JSON.parse(e.target.value)); } catch {} }} className="w-full p-4 bg-zinc-900 rounded-xl border border-zinc-800 outline-none font-mono text-sm" rows={6} />
+      </div>
+    );
+  }
+
+  if (typeof value === 'boolean') {
+    return (
+      <div className="bg-zinc-900 rounded-xl p-6 flex items-center justify-between">
+        <div>
+          <label className="block text-sm font-medium capitalize">{key.replace(/_/g, ' ')}</label>
+          {key === 'show_testimonials' && <p className="text-xs text-zinc-500 mt-1">Toggle to show/hide the Testimonials section on the site</p>}
+        </div>
+        <button
+          onClick={() => updateField(key, !value)}
+          className={`relative w-12 h-6 rounded-full transition-colors ${value ? 'bg-violet-600' : 'bg-zinc-700'}`}>
+          <span className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${value ? 'left-7' : 'left-1'}`} />
+        </button>
       </div>
     );
   }

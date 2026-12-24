@@ -1,5 +1,4 @@
-import { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useSiteContent } from '../../src/context/SiteContentContext';
 
 const FALLBACK_TIMELINE = [
@@ -14,14 +13,10 @@ export default function TimelineSection() {
   const timeline = Array.isArray(about?.work_history) && about.work_history.length > 0
     ? about.work_history : FALLBACK_TIMELINE;
 
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const lineHeight = useTransform(scrollYProgress, [0.1, 0.9], ['0%', '100%']);
-
   if (loading) return null;
 
   return (
-    <div ref={ref} className="relative py-28 sm:py-36 overflow-hidden">
+    <div className="relative py-20 sm:py-28 overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-zinc-950/80 to-transparent pointer-events-none" />
       <div className="max-w-4xl mx-auto px-5 sm:px-8 lg:px-14">
 
@@ -39,7 +34,7 @@ export default function TimelineSection() {
         <div className="relative">
           {/* Animated line */}
           <div className="absolute left-4 sm:left-1/2 top-0 bottom-0 w-px bg-zinc-800 -translate-x-1/2">
-            <motion.div className="w-full bg-gradient-to-b from-violet-500 to-indigo-500 origin-top" style={{ height: lineHeight }} />
+            <div className="w-full h-full bg-gradient-to-b from-violet-500/40 to-transparent" />
           </div>
 
           <div className="space-y-10 sm:space-y-14">

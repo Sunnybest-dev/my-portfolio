@@ -84,6 +84,12 @@ const DEFAULTS = {
     description: 'A visual showcase of projects and work done',
     gallery_items: [],
   },
+  testimonials: {
+    items: [],
+  },
+  site_settings: {
+    show_testimonials: false,
+  },
   x: {
     username: '@yourusername',
     profile_url: 'https://x.com/yourusername',
@@ -101,6 +107,7 @@ const TABLES = {
   home: 'home_content', about: 'about_content', projects: 'projects_content',
   contact: 'contact_content', navbar: 'navbar_content', resume: 'resume_content',
   apps: 'apps_content', x: 'x_content', gallery: 'gallery_content',
+  testimonials: 'testimonials_content', site_settings: 'site_settings',
 };
 
 export default function AdminDashboard() {
@@ -182,13 +189,13 @@ export default function AdminDashboard() {
       <div className="flex flex-col lg:flex-row">
         <aside className="w-full lg:w-64 bg-zinc-900 p-4 sm:p-6 border-b lg:border-b-0 lg:border-r border-zinc-800">
           <div className="flex lg:flex-col gap-2 overflow-x-hidden lg:overflow-x-visible flex-wrap lg:flex-nowrap">
-            {['home', 'about', 'projects', 'apps', 'gallery', 'contact', 'navbar', 'resume', 'x', 'seo'].map((tab) => (
+            {['home', 'about', 'projects', 'apps', 'gallery', 'testimonials', 'contact', 'navbar', 'resume', 'site_settings', 'x', 'seo'].map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`whitespace-nowrap lg:w-full text-left px-4 py-3 rounded-xl capitalize ${activeTab === tab ? 'bg-yellow-600' : 'hover:bg-zinc-800'}`}
+                className={`whitespace-nowrap lg:w-full text-left px-4 py-3 rounded-xl capitalize ${activeTab === tab ? 'bg-violet-600' : 'hover:bg-zinc-800'}`}
               >
-                {tab === 'seo' ? 'SEO & Domain' : tab === 'x' ? 'X / Twitter' : tab === 'apps' ? 'Apps' : tab === 'gallery' ? 'Gallery' : tab}
+                {tab === 'seo' ? 'SEO & Domain' : tab === 'x' ? 'X / Twitter' : tab === 'site_settings' ? 'Site Settings' : tab === 'testimonials' ? 'Testimonials' : tab}
               </button>
             ))}
           </div>
@@ -206,7 +213,7 @@ export default function AdminDashboard() {
               {visibleKeys.length === 0 ? (
                 <div className="bg-zinc-900 rounded-xl p-8 text-center">
                   <p className="text-gray-400 mb-4">No content saved yet for this section.</p>
-                  <button onClick={handleLoadDefaults} className="px-8 py-3 rounded-full bg-yellow-600 hover:bg-yellow-700 font-semibold">
+                  <button onClick={handleLoadDefaults} className="px-8 py-3 rounded-full bg-violet-600 hover:bg-violet-700 font-semibold">
                     Load Default Content to Start Editing
                   </button>
                 </div>
@@ -217,7 +224,7 @@ export default function AdminDashboard() {
                   ))}
 
                   <div className="flex flex-wrap gap-4 mt-8">
-                    <button onClick={handleSave} disabled={saving} className="px-10 py-4 rounded-full bg-yellow-600 hover:bg-yellow-700 transition font-semibold disabled:opacity-50">
+                    <button onClick={handleSave} disabled={saving} className="px-10 py-4 rounded-full bg-violet-600 hover:bg-violet-700 transition font-semibold disabled:opacity-50">
                       {saving ? 'Saving...' : 'Save Changes'}
                     </button>
                     <button onClick={handleLoadDefaults} className="px-10 py-4 rounded-full bg-zinc-700 hover:bg-zinc-600 transition font-semibold">

@@ -32,18 +32,14 @@ export default function ProjectsSection() {
   const page = projectsPage || {};
   const list = Array.isArray(projects) ? projects : [];
 
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const headerY = useTransform(scrollYProgress, [0, 0.3], [40, 0]);
-
   if (loading) return null;
 
   return (
-    <div ref={ref} className="relative py-28 sm:py-36 overflow-hidden">
+    <div className="relative py-20 sm:py-28 overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-indigo-950/5 to-transparent pointer-events-none" />
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-14">
 
-        <motion.div style={{ y: headerY }} className="text-center mb-16 sm:mb-20">
+        <div className="text-center mb-12 sm:mb-16">
           <motion.p className="text-[11px] uppercase tracking-[0.25em] text-indigo-400 mb-3"
             initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}>
             {page.subtitle || 'My Work'}
