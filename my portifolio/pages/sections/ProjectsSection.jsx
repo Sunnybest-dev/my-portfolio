@@ -42,11 +42,11 @@ export default function ProjectsSection() {
         <div className="text-center mb-12 sm:mb-16">
           <motion.p className="text-[11px] uppercase tracking-[0.25em] text-indigo-400 mb-3"
             initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}>
-            {page.subtitle || 'My Work'}
+            {page.subtitle}
           </motion.p>
           <motion.h2 className="font-display text-[clamp(2.2rem,6vw,4.5rem)] font-extrabold leading-[0.9] tracking-tight text-gradient"
             initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7 }}>
-            {page.title || 'Featured Projects'}
+            {page.title}
           </motion.h2>
           {page.description && (
             <motion.p className="text-zinc-500 max-w-xl mx-auto mt-4 text-sm sm:text-base"
@@ -123,7 +123,7 @@ export default function ProjectsSection() {
             <motion.a href="#contact"
               className="inline-block px-8 py-3.5 rounded-full bg-white text-black font-semibold text-sm font-body"
               whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}>
-              {page.cta_button_text || "Let's Talk"}
+              {page.cta_button_text}
             </motion.a>
           </div>
         </motion.div>

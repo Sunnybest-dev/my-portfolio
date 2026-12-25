@@ -43,14 +43,14 @@ export default function AboutSection() {
         <div className="text-center mb-12 sm:mb-16">
           <motion.p className="text-[11px] uppercase tracking-[0.25em] text-violet-400 mb-3"
             initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}>
-            {about.subtitle || 'About Me'}
+            {about.subtitle}
           </motion.p>
           <motion.h4
             className="font-display font-extrabold leading-[0.9] tracking-tight text-gradient"
             style={{ fontSize: 'clamp(2rem, 5.5vw, 3.8rem)' }}
             initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }} transition={{ duration: 0.65 }}>
-            {about.title || 'Who I Am'}
+            {about.title}
           </motion.h4>
         </div>
 
@@ -64,9 +64,9 @@ export default function AboutSection() {
               <div className="absolute -top-8 -left-8 w-36 h-36 bg-violet-600/8 rounded-full blur-3xl group-hover:bg-violet-600/14 transition-all duration-700" />
               {/* Smaller number */}
               <p className="font-display text-5xl sm:text-6xl font-extrabold text-white leading-none mb-1">
-                {about.experience_value || '3+'}
+                {about.experience_value}
               </p>
-              <p className="text-zinc-500 uppercase tracking-[0.18em] text-[11px] mb-5">{about.experience_label || 'Years Experience'}</p>
+              <p className="text-zinc-500 uppercase tracking-[0.18em] text-[11px] mb-5">{about.experience_label}</p>
               <div className="space-y-2">
                 {experienceItems.map((item, i) => (
                   <div key={i} className="flex items-center gap-2.5 text-zinc-400 text-sm">
@@ -81,7 +81,7 @@ export default function AboutSection() {
           <motion.div variants={fadeUp} className="flex flex-col justify-center">
             <h3 className="font-display font-bold mb-3 leading-tight"
               style={{ fontSize: 'clamp(1.3rem, 3vw, 2rem)' }}>
-              {about.main_heading || 'Building digital experiences'}
+              {about.main_heading}
             </h3>
             <p className="text-zinc-400 leading-relaxed mb-6 text-sm sm:text-base">{about.main_description}</p>
             <div className="grid grid-cols-2 gap-3">
@@ -107,7 +107,7 @@ export default function AboutSection() {
               className="font-display font-bold text-center mb-7"
               style={{ fontSize: 'clamp(1.1rem, 2.5vw, 1.5rem)' }}
               initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-              {about.skills_heading || 'Skills & Expertise'}
+              {about.skills_heading}
             </motion.h3>
             <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
               variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: '-40px' }}>

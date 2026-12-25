@@ -284,11 +284,11 @@ export default function GallerySection() {
         <div className="text-center mb-14">
           <motion.p className="text-[11px] uppercase tracking-[0.25em] text-indigo-400 mb-3"
             initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}>
-            {data?.subtitle || 'Visual Work'}
+            {data?.subtitle}
           </motion.p>
           <motion.h2 className="font-display text-[clamp(2.2rem,6vw,4.5rem)] font-extrabold leading-[0.9] tracking-tight text-gradient"
             initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7 }}>
-            {data?.title || 'Gallery'}
+            {data?.title}
           </motion.h2>
           <motion.p className="text-zinc-500 mt-3 text-sm"
             initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.2 }}>

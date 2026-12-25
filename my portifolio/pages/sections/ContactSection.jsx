@@ -83,14 +83,14 @@ export default function ContactSection() {
         <div className="text-center mb-12">
           <motion.p className="text-[11px] uppercase tracking-[0.25em] text-violet-400 mb-3"
             initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}>
-            {contact.subtitle || "Let's Talk"}
+            {contact.subtitle}
           </motion.p>
           <motion.h4
             className="font-display font-extrabold leading-[0.9] tracking-tight text-gradient"
             style={{ fontSize: 'clamp(2rem, 5.5vw, 3.8rem)' }}
             initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }} transition={{ duration: 0.65 }}>
-            {contact.title || 'Get In Touch'}
+            {contact.title}
           </motion.h4>
           {contact.intro_text && (
             <motion.p className="text-zinc-500 max-w-lg mx-auto mt-3 text-sm sm:text-base"
@@ -109,7 +109,7 @@ export default function ContactSection() {
             <motion.div variants={fadeUp}
               className="relative rounded-2xl border border-zinc-800/60 bg-zinc-900/40 backdrop-blur-sm p-6 sm:p-8 overflow-hidden">
               <div className="absolute top-0 right-0 w-40 h-40 bg-violet-600/5 rounded-full blur-3xl pointer-events-none" />
-              <h3 className="font-display text-base sm:text-lg font-bold mb-5">{contact.form_heading || 'Send a Message'}</h3>
+              <h3 className="font-display text-base sm:text-lg font-bold mb-5">{contact.form_heading}</h3>
               <form onSubmit={handleSubmit} className="space-y-4">
                 {[
                   { name: 'name', label: 'Name', type: 'text', placeholder: 'Your name' },
@@ -139,7 +139,7 @@ export default function ContactSection() {
                 <motion.button type="submit" disabled={status === 'sending'}
                   className="w-full py-3 rounded-full bg-white text-black font-semibold text-sm disabled:opacity-50 font-body"
                   whileHover={{ scale: 1.02, backgroundColor: '#e4e4e7' }} whileTap={{ scale: 0.98 }}>
-                  {status === 'sending' ? 'Sending...' : contact.submit_button_text || 'Send Message'}
+                  {status === 'sending' ? 'Sending...' : contact.submit_button_text}
                 </motion.button>
               </form>
             </motion.div>
@@ -162,7 +162,7 @@ export default function ContactSection() {
             {/* Social links with icons */}
             {socialLinks.length > 0 && (
               <motion.div variants={fadeUp} className="p-4 sm:p-5 rounded-2xl border border-zinc-800/60 bg-zinc-900/40">
-                <p className="text-[10px] text-zinc-600 uppercase tracking-[0.18em] mb-4">{contact.follow_heading || 'Follow Me'}</p>
+                <p className="text-[10px] text-zinc-600 uppercase tracking-[0.18em] mb-4">{contact.follow_heading}</p>
                 <div className="flex flex-wrap gap-2.5">
                   {socialLinks.map((link, i) => (
                     <motion.a key={i} href={link.url || '#'} target="_blank" rel="noopener noreferrer"

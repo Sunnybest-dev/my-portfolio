@@ -78,9 +78,10 @@ export default function HeroSection() {
 
   if (loading) return null;
 
-  const titleWords = (home.hero_title || 'Creative Developer').split(' ');
-  const firstLine = titleWords.slice(0, Math.ceil(titleWords.length / 2)).join(' ');
-  const secondLine = titleWords.slice(Math.ceil(titleWords.length / 2)).join(' ');
+  const titleWords = (home.hero_title || '').split(' ').filter(Boolean);
+  const mid = Math.ceil(titleWords.length / 2);
+  const firstLine = titleWords.slice(0, mid).join(' ');
+  const secondLine = titleWords.slice(mid).join(' ');
 
   return (
     <div ref={ref} className="relative min-h-screen flex flex-col justify-center overflow-hidden">
@@ -98,7 +99,7 @@ export default function HeroSection() {
             <motion.div variants={fadeUp}
               className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-violet-500/25 bg-violet-500/8 text-violet-300 text-[10px] uppercase tracking-[0.2em] mb-6">
               <span className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-pulse" />
-              Available for work
+              {home.available_badge || 'Available for work'}
             </motion.div>
 
             <motion.h1 variants={fadeUp}
@@ -118,16 +119,20 @@ export default function HeroSection() {
             </motion.p>
 
             <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start mb-8">
-              <motion.a href="#projects"
-                className="px-6 py-3 rounded-full bg-white text-black font-semibold text-sm hover:bg-zinc-100 transition-colors font-body"
-                whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-                View Work →
-              </motion.a>
-              <motion.a href="#contact"
-                className="px-6 py-3 rounded-full border border-white/12 text-white font-medium text-sm hover:border-white/30 hover:bg-white/5 transition-all font-body"
-                whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-                Get In Touch
-              </motion.a>
+              {home.cta_primary_text && (
+                <motion.a href={home.cta_primary_href || '#projects'}
+                  className="px-6 py-3 rounded-full bg-white text-black font-semibold text-sm hover:bg-zinc-100 transition-colors font-body"
+                  whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+                  {home.cta_primary_text} →
+                </motion.a>
+              )}
+              {home.cta_secondary_text && (
+                <motion.a href={home.cta_secondary_href || '#contact'}
+                  className="px-6 py-3 rounded-full border border-white/12 text-white font-medium text-sm hover:border-white/30 hover:bg-white/5 transition-all font-body"
+                  whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+                  {home.cta_secondary_text}
+                </motion.a>
+              )}
             </motion.div>
 
             {/* Stats — inline below buttons, not absolute */}

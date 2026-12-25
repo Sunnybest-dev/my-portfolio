@@ -3,9 +3,11 @@ import { useSiteContent } from '../../src/context/SiteContentContext';
 
 export default function TimelineSection() {
   const { about, loading } = useSiteContent();
-  const timeline = Array.isArray(about?.work_history) ? about.work_history : [];
+  const timeline = Array.isArray(about?.work_history) && about.work_history.length > 0
+    ? about.work_history : [];
 
   if (loading) return null;
+  if (timeline.length === 0) return null;
 
   return (
     <div className="relative py-20 sm:py-28 overflow-hidden">
@@ -15,18 +17,15 @@ export default function TimelineSection() {
         <div className="text-center mb-16">
           <motion.p className="text-[11px] uppercase tracking-[0.25em] text-violet-400 mb-3"
             initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}>
-            Journey
+            {about.timeline_subtitle}
           </motion.p>
           <motion.h2 className="font-display text-[clamp(2.2rem,6vw,4.5rem)] font-extrabold leading-[0.9] tracking-tight text-gradient"
             initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7 }}>
-            My Timeline
+            {about.timeline_title}
           </motion.h2>
         </div>
 
-        {timeline.length === 0 ? (
-          <p className="text-center text-zinc-700 py-16 text-sm">No timeline entries added yet.</p>
-        ) : (
-          <div className="relative">
+        <div className="relative">
           {/* Animated line */}
           <div className="absolute left-4 sm:left-1/2 top-0 bottom-0 w-px bg-zinc-800 -translate-x-1/2">
             <div className="w-full h-full bg-gradient-to-b from-violet-500/40 to-transparent" />
@@ -67,7 +66,7 @@ export default function TimelineSection() {
               </motion.div>
             ))}
           </div>
-        )}
+        </div>
       </div>
     </div>
   );
