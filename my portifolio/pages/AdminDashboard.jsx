@@ -93,6 +93,7 @@ const DEFAULTS = {
   },
   site_settings: {
     show_testimonials: false,
+    show_x: false,
   },
   x: {
     username: '@yourusername',

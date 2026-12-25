@@ -74,10 +74,16 @@ function Footer() {
 
 export default function SinglePage() {
   const [showTestimonials, setShowTestimonials] = useState(false);
+  const [showX, setShowX] = useState(false);
 
   useEffect(() => {
     getDoc(doc(db, 'site_settings', 'main'))
-      .then((snap) => { if (snap.exists()) setShowTestimonials(!!snap.data().show_testimonials); })
+      .then((snap) => {
+        if (snap.exists()) {
+          setShowTestimonials(!!snap.data().show_testimonials);
+          setShowX(!!snap.data().show_x);
+        }
+      })
       .catch(() => {});
   }, []);
 
@@ -91,7 +97,7 @@ export default function SinglePage() {
         <section id="timeline"><TimelineSection /></section>
         {showTestimonials && <section id="testimonials"><TestimonialsSection /></section>}
         <section id="gallery"><GallerySection /></section>
-        <section id="x"><XSection /></section>
+        {showX && <section id="x"><XSection /></section>}
         <section id="contact"><ContactSection /></section>
       </div>
       <Footer />

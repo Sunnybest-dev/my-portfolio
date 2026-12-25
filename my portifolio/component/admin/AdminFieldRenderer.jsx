@@ -265,6 +265,7 @@ export default function AdminFieldRenderer({ contentKey: key, value, updateField
         <div>
           <label className="block text-sm font-medium capitalize">{key.replace(/_/g, ' ')}</label>
           {key === 'show_testimonials' && <p className="text-xs text-zinc-500 mt-1">Toggle to show/hide the Testimonials section on the site</p>}
+          {key === 'show_x' && <p className="text-xs text-zinc-500 mt-1">Toggle to show/hide the X / Twitter section on the site</p>}
         </div>
         <button
           onClick={() => updateField(key, !value)}
